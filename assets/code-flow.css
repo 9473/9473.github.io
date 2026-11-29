@@ -1,14 +1,14 @@
 /* Opt-in programming notes. The site's navigation and title keep --oa-font. */
-@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600&family=Noto+Serif+SC:wght@400;500;600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600;7..72,700&family=Noto+Serif+SC:wght@400;500;600;700&display=swap");
 
 :root {
   --oa-bg: #fefefe;
-  --oa-text: #59616f;
-  --oa-muted: #78859a;
-  --oa-faint: #9aa6bb;
-  --oa-line: #d6deea;
-  --oa-line-soft: #e8ecf2;
-  --oa-link: #526f9a;
+  --oa-text: #333333;
+  --oa-muted: #737373;
+  --oa-faint: #999999;
+  --oa-line: #d9d9d9;
+  --oa-line-soft: #eaeaea;
+  --oa-link: #444444;
   --oa-code-bg: #f0f2f7;
   --oa-mono: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
   --flow-serif: "Literata", "Noto Serif SC", "Songti SC", Georgia, serif;
@@ -38,7 +38,7 @@ article > section { width: min(100%, 620px); max-width: 620px; margin-inline: au
 
 .code-flow-content p { margin: 0 0 25px !important; }
 .code-flow-content :is(h2, h3, h4, h5, h6) {
-  color: #526180 !important;
+  color: #111111 !important;
   font-family: var(--flow-serif) !important;
   font-weight: 500 !important;
   line-height: 1.5 !important;
@@ -58,14 +58,18 @@ article > section { width: min(100%, 620px); max-width: 620px; margin-inline: au
   margin: 26px 0 32px !important;
 }
 
-.code-flow-content strong { font-weight: 600 !important; }
-.code-flow-content :is(blockquote, blockquote p, blockquote li) { color: #586c91 !important; }
-.code-flow-content blockquote { border-left: 1px solid #c0cada !important; letter-spacing: 0; }
-.code-flow-content em { color: #647c9d !important; }
-.code-flow-content a { text-decoration-color: #c3cddd !important; }
-.code-flow-content a:hover { color: #3e557c !important; }
+.code-flow-content :is(strong, b) { color: #171717 !important; font-weight: 700 !important; }
+.code-flow-content :is(blockquote, blockquote p, blockquote li) { color: #555555 !important; }
+.code-flow-content blockquote { border-left: 1px solid #c6c6c6 !important; letter-spacing: 0; }
+.code-flow-content em { color: #555555 !important; }
+.code-flow-content a { text-decoration-color: #bcbcbc !important; }
+.code-flow-content a:hover { color: #111111 !important; }
 .code-flow-content code { color: #536b8c !important; background: #eef1f6 !important; }
 .code-flow-content pre {
+  --oa-muted: #78859a;
+  --oa-faint: #9aa6bb;
+  --oa-line: #d6deea;
+  --oa-line-soft: #e8ecf2;
   border: 0 !important;
   border-radius: 3px !important;
   color: #536580 !important;

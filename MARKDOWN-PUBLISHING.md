@@ -47,7 +47,7 @@ uv run build.py preview
 
 中文技术文章如需进入 Posts，可在 YAML 添加 `section: posts`；杂记也可显式写 `section: journal`。省略时沿用语言分区规则，`lang` 仍表示正文实际语言。
 
-以代码讲解为主的 Blog 可在 YAML 添加 `theme: code-flow`，启用白底、蓝灰文字、Literata / Noto Serif SC 正文和 JetBrains Mono 代码字体。导航、日期和文章标题沿用网站字体。蓝紫数字流在正文两侧游走，靠近文字时淡去；页面不显示播放／暂停按钮，系统开启“减少动态效果”时显示静态图案。动效只绘制可见区域，切到后台时停止。字体加载失败时使用本机衬线／等宽字体。
+以代码讲解为主的 Blog 可在 YAML 添加 `theme: code-flow`，启用白底、黑灰文字、Literata / Noto Serif SC 正文和 JetBrains Mono 代码字体。导航、日期和文章标题沿用网站字体。蓝紫数字流在正文两侧游走，靠近文字时淡去；页面不显示播放／暂停按钮，系统开启“减少动态效果”时显示静态图案。动效只绘制可见区域，切到后台时停止。字体加载失败时使用本机衬线／等宽字体。
 
 主题设置只影响该篇 Blog 的正文页面，不改变 Blogs 索引、其他文章或 Open Notes；省略即可使用原有样式。`theme: code-dark` 仍可用于深灰背景、浅色文字的旧版主题。图片保持原色。
 
