@@ -43,10 +43,12 @@ uv run build.py preview
 
 增量构建 `uv run build.py html` 会追踪 Markdown 和文章子目录的图片变化。删除、移动文章后使用完整构建 `build -f` 清除旧输出；GitHub 部署始终完整构建。
 
-检查：`uv run --python 3.12 python -m unittest discover -s tests`。
+检查：`uv run --python 3.12 python -m unittest discover -s tests`。数字流主题的动效生命周期检查：`node --test tests/test_code_flow.cjs`。
 
 中文技术文章如需进入 Posts，可在 YAML 添加 `section: posts`；杂记也可显式写 `section: journal`。省略时沿用语言分区规则，`lang` 仍表示正文实际语言。
 
-以代码讲解为主的 Blog 可在 YAML 添加 `theme: code-dark`，启用深灰背景、浅色文字和暗色代码高亮。这个设置只影响该篇 Blog 的正文页面，不改变 Blogs 索引、其他文章或 Open Notes；省略即可使用原来的浅色样式。图片保持原色。
+以代码讲解为主的 Blog 可在 YAML 添加 `theme: code-flow`，启用白底、蓝灰文字、Literata / Noto Serif SC 正文和 JetBrains Mono 代码字体。导航、日期和文章标题沿用网站字体。蓝紫数字流在正文两侧游走，靠近文字时淡去；页面不显示播放／暂停按钮，系统开启“减少动态效果”时显示静态图案。动效只绘制可见区域，切到后台时停止。字体加载失败时使用本机衬线／等宽字体。
+
+主题设置只影响该篇 Blog 的正文页面，不改变 Blogs 索引、其他文章或 Open Notes；省略即可使用原有样式。`theme: code-dark` 仍可用于深灰背景、浅色文字的旧版主题。图片保持原色。
 
 Posts 中的衍生文章可添加 `parent: "2026-11-05-quantum-error-correction"`，值为父文章在 `content/Blog/` 下的目录名。父子文章会归入淡色系列卡片，子文章缩进显示，用圆点和圆弧实线连接；保留独立链接和发布日期。同层文章按日期倒序排列。父文章必须是已发布的 Markdown Post，不能形成循环关系；无效关系会在构建时报错。

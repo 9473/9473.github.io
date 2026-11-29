@@ -15,7 +15,8 @@
   ),
 )
 #let code-dark = source.starts-with("/content/Blog/") and meta.at("theme", default: none) == "code-dark"
-#set raw(theme: if code-dark { "code-dark.tmTheme" } else { auto })
+#let code-flow = source.starts-with("/content/Blog/") and meta.at("theme", default: none) == "code-flow"
+#set raw(theme: if code-dark { "code-dark.tmTheme" } else if code-flow { "code-flow.tmTheme" } else { auto })
 #show: template.with(
   title: meta.at("title"),
   date: meta.at("date", default: none),
@@ -23,11 +24,12 @@
   lang: meta.at("lang", default: "zh"),
   blog-section: meta.at("section", default: none),
   blog-parent: meta.at("parent", default: none),
-  css: if code-dark { ("/assets/code-dark.css?v=20261126",) } else { () },
+  css: if code-dark { ("/assets/code-dark.css?v=20261126",) } else if code-flow { ("/assets/code-flow.css?v=20261129",) } else { () },
+  js-scripts: if code-flow { ("/assets/code-flow.js?v=20261129",) } else { () },
 )
 #if "date" in meta { html.p(class: "post-date", str(meta.date)) }
 #if "tags" in meta { html.p(class: "post-tags", meta.tags.join(" · ")) }
-#body
+#if code-flow { html.div(class: "code-flow-content", body) } else { body }
 #if "bibliography" in meta {
   bibliography(local-path(meta.bibliography), title: [References], style: "ieee")
 }
