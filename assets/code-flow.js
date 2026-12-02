@@ -1,4 +1,4 @@
-/* Decorative weaving cobalt binary python for opt-in code posts; no controls or article edits. */
+/* Decorative veiled cobalt scaled-flank motion for opt-in code posts; lives cleanly in side margins. */
 (() => {
   function init() {
     const content = document.querySelector('.code-flow-content');
@@ -19,24 +19,40 @@
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const print = matchMedia('print');
 
-    // Tuned parameters: Length 75% (225), Intensity default (1.12), Speed 25% (effective 0.625), Dissolve 25% (0.4625)
+    // Cinematic "unseen leviathan" parameters: electric cobalt scales gliding in side margins only
     const CONFIG = {
-      length: 225,
-      intensity: 1.12,
-      speed: 0.39, // paired with vel = ref * 0.34 => identical calm 25% glide speed with balanced dual-margin weaving
-      dissolve: 0.4625,
+      scales: 0.92,
+      intensity: 1.10,
+      speed: 0.72,
+      veil: 0.50,
       washLight: [152, 160, 248],
-      washDeep: [50, 60, 218],
+      washDeep: [46, 56, 214],
       inkEdge: [148, 154, 236],
-      inkMid: [60, 70, 224],
-      inkCore: [28, 36, 176],
-      accent: [104, 66, 238]
+      inkMid: [58, 68, 222],
+      inkCore: [24, 32, 170],
+      glint: [108, 72, 242]
     };
 
+    // Margin-native passes: uX in [0..1] maps inside the chosen side margin (0 = outer edge, 1 = inner margin edge).
+    // Never crosses behind the article column, so the page stays completely flat with zero floating-card seam.
+    const MARGIN_PASSES = [
+      { side: 'right', p0: [-0.22, 1.16], p1: [0.46, 0.78], p2: [0.22, 0.34], p3: [0.62, -0.18], width: 0.40, duration: 8.8, quiet: 1.6 },
+      { side: 'left',  p0: [0.58, -0.20], p1: [0.20, 0.28], p2: [0.48, 0.68], p3: [-0.24, 1.16], width: 0.42, duration: 9.0, quiet: 1.9 },
+      { side: 'right', p0: [0.34, -0.22], p1: [0.08, 0.28], p2: [0.42, 0.70], p3: [-0.22, 1.18], width: 0.44, duration: 8.6, quiet: 1.7 },
+      { side: 'left',  p0: [-0.20, 0.20], p1: [0.44, 0.46], p2: [0.24, 0.84], p3: [0.56, 1.22], width: 0.39, duration: 8.4, quiet: 1.8 },
+      { side: 'right', p0: [-0.24, 0.82], p1: [0.38, 0.54], p2: [0.16, 0.20], p3: [0.52, -0.22], width: 0.41, duration: 8.8, quiet: 1.6 },
+      { side: 'left',  p0: [0.48, 1.20],  p1: [0.18, 0.74], p2: [0.46, 0.30], p3: [-0.22, -0.18], width: 0.43, duration: 9.2, quiet: 2.0 }
+    ];
+
     let width = 0, height = 0, gw = 0, gh = 0, pixels;
-    let mask, density, tones, trail, clearance;
+    let fieldArr, sheenArr, wakeArr, clearance;
     let clipTop = 0, clipBottom = 0, visible = false;
+    let marginLeftEnd = 0, marginRightStart = 0;
     let dirty = true, raf = 0, last = 0, t = 0;
+    let passIdx = 0, passTime = 2.4;
+
+    const CURVE_SAMPLES = 64;
+    let curvePts = [];
 
     const clamp = (n, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, n));
     const lerp = (a, b, k) => a + (b - a) * k;
@@ -63,201 +79,63 @@
     const mixRGB = (a, b, k) =>
       `rgb(${Math.round(lerp(a[0], b[0], k))},${Math.round(lerp(a[1], b[1], k))},${Math.round(lerp(a[2], b[2], k))})`;
     const cEdge = mixRGB(CONFIG.inkEdge, CONFIG.inkMid, 0.22);
-    const cMid = mixRGB(CONFIG.inkMid, CONFIG.inkCore, 0.38);
+    const cMid = mixRGB(CONFIG.inkMid, CONFIG.inkCore, 0.36);
     const cCore = `rgb(${CONFIG.inkCore[0]},${CONFIG.inkCore[1]},${CONFIG.inkCore[2]})`;
-    const cAccent = mixRGB(CONFIG.inkMid, CONFIG.accent, 0.68);
+    const cGlint = `rgb(${CONFIG.glint[0]},${CONFIG.glint[1]},${CONFIG.glint[2]})`;
 
-    // =========================================================================
-    // KINEMATIC WEAVING GIANT PYTHON (Follow-the-Leader Vertebrae + SDF Splat)
-    // =========================================================================
-    const serpent = {
-      count: CONFIG.length,
-      pts: [],
-      angle: 0,
-      simT: 0.6,
-      initialized: false
-    };
+    function cubicBezier(p0, p1, p2, p3, u) {
+      const m = 1 - u;
+      const b0 = m * m * m, b1 = 3 * m * m * u, b2 = 3 * m * u * u, b3 = u * u * u;
+      return [
+        b0 * p0[0] + b1 * p1[0] + b2 * p2[0] + b3 * p3[0],
+        b0 * p0[1] + b1 * p1[1] + b2 * p2[1] + b3 * p3[1]
+      ];
+    }
 
-    function weaveTarget(simT) {
+    function buildCurve(pass) {
       const topG = clamp(clipTop / Math.max(1, height), 0, 0.65) * gh;
       const botG = clamp(clipBottom / Math.max(1, height), 0.35, 1) * gh;
-      const bandH = Math.max(gh * 0.44, botG - topG);
-      const cx = gw * 0.5;
-      const cy = clamp((topG + botG) * 0.5, gh * 0.34, gh * 0.66);
-      const rx = gw * 0.47;
-      const ry = Math.min(gh * 0.40, bandH * 0.43);
-      // Balanced dwell-and-cross wave keeps lush coils simultaneously alive in both left & right margins
-      const sx = Math.tanh(Math.sin(simT * 0.58) * 2.4) / Math.tanh(2.4);
-      return {
-        x: cx + sx * rx,
-        y: cy + Math.sin(simT * 1.16 + 0.4) * ry * 0.92
-      };
-    }
+      const bandH = Math.max(gh * 0.45, botG - topG);
 
-    function stepSerpent(dt) {
-      serpent.simT += dt;
-      const ref = Math.min(gw, gh * 1.95);
-      const head = serpent.pts[0];
-      const tgt = weaveTarget(serpent.simT);
-      const dx = tgt.x - head.x;
-      const dy = tgt.y - head.y;
-      let desired = Math.atan2(dy, dx) + Math.sin(serpent.simT * 4.0 + 1.1) * 0.22;
+      // Map margin-local x into actual measured left or right margin grid coordinates
+      const leftW = Math.max(gw * 0.14, (marginLeftEnd / Math.max(1, width)) * gw);
+      const rightStart = Math.min(gw * 0.86, (marginRightStart / Math.max(1, width)) * gw);
+      const rightW = Math.max(gw * 0.14, gw - rightStart);
 
-      let diff = desired - serpent.angle;
-      while (diff > Math.PI) diff -= Math.PI * 2;
-      while (diff < -Math.PI) diff += Math.PI * 2;
-      const maxTurn = 4.4 * dt;
-      serpent.angle += clamp(diff, -maxTurn, maxTurn);
-
-      const vel = ref * 0.34;
-      head.x = clamp(head.x + Math.cos(serpent.angle) * vel * dt, 6, gw - 6);
-      head.y = clamp(head.y + Math.sin(serpent.angle) * vel * dt, 6, gh - 6);
-
-      const seg = ref * 0.0126;
-      for (let i = 1; i < serpent.count; i++) {
-        const prev = serpent.pts[i - 1];
-        const cur = serpent.pts[i];
-        const vx = cur.x - prev.x;
-        const vy = cur.y - prev.y;
-        const d = Math.hypot(vx, vy) || 0.0001;
-        cur.x = prev.x + (vx / d) * seg;
-        cur.y = prev.y + (vy / d) * seg;
+      curvePts = [];
+      let accLen = 0;
+      for (let i = 0; i <= CURVE_SAMPLES; i++) {
+        const u = i / CURVE_SAMPLES;
+        const pt = cubicBezier(pass.p0, pass.p1, pass.p2, pass.p3, u);
+        // Subtle muscular undulation along the invisible giant's path
+        const waveX = Math.sin(u * 5.0 - t * 1.1) * 0.055;
+        const waveY = Math.cos(u * 4.0 - t * 0.85) * 0.018;
+        const mx = pt[0] + waveX;
+        const x = pass.side === 'left'
+          ? mx * leftW
+          : gw - mx * rightW;
+        const y = topG + (pt[1] + waveY) * bandH;
+        if (i > 0) accLen += Math.hypot(x - curvePts[i - 1].x, y - curvePts[i - 1].y);
+        curvePts.push({ x, y, s: accLen, u });
       }
-    }
-
-    function resetSerpent() {
-      serpent.pts = [];
-      const start = weaveTarget(serpent.simT);
-      for (let i = 0; i < serpent.count; i++) {
-        serpent.pts.push({ x: start.x - i * 0.4, y: start.y });
+      for (let i = 0; i <= CURVE_SAMPLES; i++) {
+        const prev = curvePts[Math.max(0, i - 1)];
+        const next = curvePts[Math.min(CURVE_SAMPLES, i + 1)];
+        const dx = next.x - prev.x, dy = next.y - prev.y;
+        const l = Math.hypot(dx, dy) || 1;
+        curvePts[i].tx = dx / l;
+        curvePts[i].ty = dy / l;
+        curvePts[i].nx = -dy / l;
+        curvePts[i].ny = dx / l;
       }
-      const warmSteps = 600;
-      for (let k = 0; k < warmSteps; k++) {
-        stepSerpent(0.032);
-      }
-      serpent.initialized = true;
-    }
-
-    function radiusAt(i, N) {
-      const u = i / (N - 1);
-      const headEnd = 3.2;
-      const neckEnd = 7.8;
-      const swellEnd = Math.min(N * 0.32, 34);
-      if (i < headEnd) return lerp(0.28, 0.88, smooth(0, headEnd, i));
-      if (i < neckEnd) return lerp(0.88, 0.54, smooth(headEnd, neckEnd, i));
-      if (i < swellEnd) return lerp(0.54, 1.24, smooth(neckEnd, swellEnd, i));
-      if (u < 0.72) return lerp(1.24, 0.74, smooth(swellEnd / (N - 1), 0.72, u));
-      return lerp(0.74, 0.06, Math.pow(smooth(0.72, 1.0, u), 0.82));
-    }
-
-    function splatCapsule(ax, ay, bx, by, r, coreBoost, fadeEdge) {
-      const pad = r + fadeEdge + 1;
-      const minX = Math.max(0, Math.floor(Math.min(ax, bx) - pad));
-      const maxX = Math.min(gw - 1, Math.ceil(Math.max(ax, bx) + pad));
-      const minY = Math.max(0, Math.floor(Math.min(ay, by) - pad));
-      const maxY = Math.min(gh - 1, Math.ceil(Math.max(ay, by) + pad));
-      const abx = bx - ax, aby = by - ay;
-      const abLen2 = abx * abx + aby * aby || 1e-6;
-      const outer = r + fadeEdge;
-
-      for (let y = minY; y <= maxY; y++) {
-        const rowOff = y * gw;
-        for (let x = minX; x <= maxX; x++) {
-          const apx = x - ax, apy = y - ay;
-          const proj = clamp((apx * abx + apy * aby) / abLen2, 0, 1);
-          const dist = Math.hypot(apx - abx * proj, apy - aby * proj);
-          if (dist >= outer) continue;
-          const body = 1 - smooth(r * 0.68, outer, dist);
-          const inner = 1 - smooth(0, r * 0.78, dist);
-          const val = body * (0.86 + 0.14 * inner) * coreBoost;
-          const idx = rowOff + x;
-          if (val > mask[idx]) mask[idx] = val;
-        }
-      }
-    }
-
-    function splatHead(hx, hy, hang, hs, fadeEdge) {
-      const cos = Math.cos(hang), sin = Math.sin(hang);
-      const pad = hs * 1.45 + fadeEdge + 1;
-      const minX = Math.max(0, Math.floor(hx - pad));
-      const maxX = Math.min(gw - 1, Math.ceil(hx + pad));
-      const minY = Math.max(0, Math.floor(hy - pad));
-      const maxY = Math.min(gh - 1, Math.ceil(hy + pad));
-
-      for (let y = minY; y <= maxY; y++) {
-        const rowOff = y * gw;
-        for (let x = minX; x <= maxX; x++) {
-          const dx = x - hx, dy = y - hy;
-          // Local head space: lx forward along snout, ly lateral across cheeks
-          const lx = (dx * cos + dy * sin) / hs;
-          const ly = (-dx * sin + dy * cos) / hs;
-          if (lx < -1.15 || lx > 1.32 || Math.abs(ly) > 1.25) continue;
-          // Sculpted tapered diamond-oval python skull width profile
-          const halfW = lx >= -0.2
-            ? Math.max(0, 0.96 * Math.pow(clamp(1 - (lx + 0.2) / 1.38), 0.68))
-            : Math.max(0, 0.96 * Math.pow(clamp(1 - (-0.2 - lx) / 0.95), 0.55));
-          const dist = (Math.abs(ly) - halfW) * hs;
-          const edge = fadeEdge + hs * 0.14;
-          if (dist >= edge) continue;
-          const val = (1 - smooth(-hs * 0.16, edge, dist)) * 0.99;
-          const idx = rowOff + x;
-          if (val > mask[idx]) mask[idx] = val;
-        }
-      }
-    }
-
-    function rasterizeSerpent() {
-      mask.fill(0);
-      const pts = serpent.pts;
-      const N = pts.length;
-      const ref = Math.min(gw, gh * 1.95);
-      const thickScale = ref * 0.032;
-      const fadeEdge = Math.max(0.75, CONFIG.dissolve * 1.7);
-
-      // 1. Muscular undulating torso & python dorsal saddle markings
-      for (let i = 0; i < N - 1; i++) {
-        const u = i / (N - 1);
-        const r = radiusAt(i, N) * thickScale;
-        const saddle = 0.5 + 0.5 * Math.sin(i * 0.52);
-        const boost = (i < 8 ? 0.98 : (0.82 + 0.18 * saddle)) * (1 - u * 0.14);
-        splatCapsule(pts[i].x, pts[i].y, pts[i + 1].x, pts[i + 1].y, r, boost, fadeEdge);
-      }
-
-      // 2. Sculpted diamond-oval python head
-      const h0 = pts[0], h1 = pts[2];
-      const hang = Math.atan2(h0.y - h1.y, h0.x - h1.x);
-      const hs = thickScale * 1.06;
-      splatHead(h0.x, h0.y, hang, hs, fadeEdge * 0.75);
-
-      // 3. Occasional swift forked tongue flick (信子)
-      const cycle = (t * 0.85 + 1.1) % 3.8;
-      if (cycle < 0.44) {
-        const ext = Math.sin((cycle / 0.44) * Math.PI);
-        const cos = Math.cos(hang), sin = Math.sin(hang);
-        const sx = h0.x + cos * hs * 1.04;
-        const sy = h0.y + sin * hs * 1.04;
-        const tLen = hs * 1.28 * ext;
-        const wag = Math.sin(cycle * 34) * hs * 0.14;
-        const nx = -sin, ny = cos;
-        const mx = sx + cos * tLen * 0.62 + nx * wag * 0.5;
-        const my = sy + sin * tLen * 0.62 + ny * wag * 0.5;
-        const f1x = sx + cos * tLen + nx * (wag - hs * 0.30 * ext);
-        const f1y = sy + sin * tLen + ny * (wag - hs * 0.30 * ext);
-        const f2x = sx + cos * tLen + nx * (wag + hs * 0.30 * ext);
-        const f2y = sy + sin * tLen + ny * (wag + hs * 0.30 * ext);
-        const tr = Math.max(0.45, hs * 0.08);
-        splatCapsule(sx, sy, mx, my, tr, 0.88 * ext, 0.55);
-        splatCapsule(mx, my, f1x, f1y, tr * 0.85, 0.82 * ext, 0.5);
-        splatCapsule(mx, my, f2x, f2y, tr * 0.85, 0.82 * ext, 0.5);
-      }
+      return pass.side === 'left' ? leftW : rightW;
     }
 
     function measure() {
       const w = document.documentElement.clientWidth, h = window.innerHeight;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      // The backing store never grows with the article's (potentially huge) height.
-      const resized = w !== width || h !== height || canvas.width !== Math.round(w * dpr);
-      if (resized) {
+      // Backing store stays bounded to viewport dimensions regardless of article length.
+      if (w !== width || h !== height || canvas.width !== Math.round(w * dpr)) {
         width = w;
         height = h;
         canvas.width = Math.round(w * dpr);
@@ -265,17 +143,15 @@
         canvas.style.width = `${w}px`;
         canvas.style.height = `${h}px`;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        gw = Math.max(2, Math.min(200, Math.ceil(w / 7.5)));
-        gh = Math.max(2, Math.min(150, Math.ceil(h / 7.5)));
+        gw = Math.max(2, Math.min(200, Math.ceil(w / 7.2)));
+        gh = Math.max(2, Math.min(150, Math.ceil(h / 7.2)));
         wash.width = gw;
         wash.height = gh;
         pixels = washCtx.createImageData(gw, gh);
-        mask = new Float32Array(gw * gh);
-        density = new Float32Array(gw * gh);
-        tones = new Float32Array(gw * gh);
-        trail = new Float32Array(gw * gh);
+        fieldArr = new Float32Array(gw * gh);
+        sheenArr = new Float32Array(gw * gh);
+        wakeArr = new Float32Array(gw * gh);
         clearance = new Float32Array(gw * gh);
-        serpent.initialized = false;
       }
 
       const bounds = content.getBoundingClientRect();
@@ -285,12 +161,16 @@
       clipBottom = Math.min(height, bounds.bottom);
       visible = clipBottom > clipTop && width > 0 && height > 0;
 
-      // Continuous clear reading column, plus any notes extending into a margin.
-      const protectedAreas = [{ left: body.left - 7, right: body.right + 7, top: 0, bottom: height }];
+      // Track generous side-margin boundaries so flanks glide organically without hitting a hard column cut
+      const gutter = width < 760 ? 12 : 44;
+      marginLeftEnd = Math.max(0, body.left - gutter);
+      marginRightStart = Math.min(width, body.right + gutter);
+
+      const protectedAreas = [{ left: body.left - 12, right: body.right + 12, top: 0, bottom: height }];
       for (const note of notes) {
         const r = note.getBoundingClientRect();
         if (r.width && r.height && r.bottom > 0 && r.top < height) {
-          protectedAreas.push({ left: r.left - 7, right: r.right + 7, top: r.top - 12, bottom: r.bottom + 12 });
+          protectedAreas.push({ left: r.left - 10, right: r.right + 10, top: r.top - 12, bottom: r.bottom + 12 });
         }
       }
       for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
@@ -301,69 +181,134 @@
           const dy = Math.max(area.top - y, 0, y - area.bottom);
           distance = Math.min(distance, Math.hypot(dx, dy));
         }
-        clearance[j * gw + i] = smooth(0, width < 580 ? 16 : 40, distance);
+        // Soft wide fade so even on narrower screens there is never a hard vertical strip edge
+        clearance[j * gw + i] = smooth(0, width < 580 ? 22 : 76, distance);
       }
-
-      if (!serpent.initialized && visible) resetSerpent();
       dirty = false;
-    }
-
-    function sampleMask(x, y) {
-      const ix = clamp(Math.floor(x), 0, gw - 1);
-      const iy = clamp(Math.floor(y), 0, gh - 1);
-      return mask[iy * gw + ix];
     }
 
     function draw(dt) {
       ctx.clearRect(0, 0, width, height);
       if (!visible) return;
-      if (!serpent.initialized) resetSerpent();
 
-      if (dt > 0) stepSerpent(dt);
-      rasterizeSerpent();
+      const pass = MARGIN_PASSES[passIdx];
+      const totalCycle = pass.duration + pass.quiet;
+      if (dt > 0) {
+        passTime += dt;
+        if (passTime >= totalCycle) {
+          passTime -= totalCycle;
+          passIdx = (passIdx + 1) % MARGIN_PASSES.length;
+        }
+      }
 
-      const dis = CONFIG.dissolve;
+      const activePass = MARGIN_PASSES[passIdx];
+      const activePhase = passTime / activePass.duration;
+      const inQuiet = activePhase > 1.0;
+
+      const marginW = buildCurve(activePass);
+      const totalArc = curvePts[CURVE_SAMPLES].s || 1;
+      const halfW = clamp(marginW * activePass.width, 7, Math.min(gw, gh) * 0.22);
+
+      // Longitudinal partial-reveal window & smooth tangential scale glide
+      const windowSpan = 0.34;
+      const windowCenter = lerp(-0.18, 1.18, clamp(activePhase, 0, 1));
+      const skinSlide = t * (halfW * 1.48);
+      const passEnv = inQuiet ? 0 : (smooth(0.0, 0.18, activePhase) * (1 - smooth(0.80, 1.0, activePhase)));
+
+      fieldArr.fill(0);
+      sheenArr.fill(0);
+      const wakeDecay = dt > 0 ? Math.pow(0.14, dt * 2.2) : 1;
+      for (let k = 0; k < wakeArr.length; k++) wakeArr[k] *= wakeDecay;
+
+      if (passEnv > 0.005) {
+        const scalePitchS = Math.max(4.5, halfW * 0.44);
+        const pad = halfW * 1.38;
+        const segStride = (totalArc / CURVE_SAMPLES) * 1.18;
+
+        for (let ci = 0; ci < CURVE_SAMPLES; ci++) {
+          const p = curvePts[ci];
+          const distFromWin = Math.abs(p.u - windowCenter) / windowSpan;
+          if (distFromWin >= 1.25) continue;
+          const lonEnv = Math.pow(clamp(1 - smooth(0.18, 1.15, distFromWin)), 1.15) * passEnv;
+          if (lonEnv < 0.01) continue;
+
+          const localHalfW = halfW * (0.86 + 0.18 * Math.sin(p.u * 4.5 + 0.7)) * (0.78 + 0.22 * lonEnv);
+          const minX = Math.max(0, Math.floor(p.x - pad));
+          const maxX = Math.min(gw - 1, Math.ceil(p.x + pad));
+          const minY = Math.max(0, Math.floor(p.y - pad));
+          const maxY = Math.min(gh - 1, Math.ceil(p.y + pad));
+
+          for (let y = minY; y <= maxY; y++) {
+            const rowOff = y * gw;
+            const dy = y - p.y;
+            for (let x = minX; x <= maxX; x++) {
+              const dx = x - p.x;
+              const along = dx * p.tx + dy * p.ty;
+              if (Math.abs(along) > segStride) continue;
+              const perp = dx * p.nx + dy * p.ny;
+              const v = perp / localHalfW;
+              const av = Math.abs(v);
+              if (av >= 1.22) continue;
+
+              const edgeMask = 1 - smooth(0.68, 1.18, av);
+              const cyl = Math.sqrt(Math.max(0, 1 - Math.min(1, av * av)));
+
+              // Overlapping smooth diamond scales sliding tangentially along the curving spine
+              const sLocal = p.s + along - skinSlide;
+              const uScale = sLocal / scalePitchS;
+              const diagA = Math.sin((uScale * 1.05 + v * 2.15) * Math.PI);
+              const diagB = Math.sin((uScale * 1.05 - v * 2.15) * Math.PI);
+              const imbricate = 0.5 + 0.5 * (diagA * diagB);
+              const scaleMicro = lerp(1.0, 0.62 + 0.52 * Math.pow(imbricate, 0.85), CONFIG.scales * 0.72);
+
+              // Sleek off-center specular sheen along the dorsal curve
+              const sheenBand = Math.exp(-Math.pow((v - 0.26) / 0.30, 2));
+              const sheenVal = sheenBand * (0.55 + 0.45 * imbricate) * edgeMask * lonEnv;
+
+              const val = clamp(edgeMask * (0.55 + 0.45 * cyl) * scaleMicro * lonEnv + sheenVal * 0.26);
+              const idx = rowOff + x;
+              if (val > fieldArr[idx]) {
+                fieldArr[idx] = val;
+                sheenArr[idx] = Math.max(sheenArr[idx], sheenVal);
+              }
+            }
+          }
+        }
+      }
+
       const inten = CONFIG.intensity;
-      const trailDecay = dt > 0 ? Math.pow(0.08 + 0.56 * clamp(dis / 1.25), dt * 2.4) : 1;
+      const veilAmt = CONFIG.veil;
 
       for (let j = 0; j < gh; j++) {
         const yPx = j / Math.max(1, gh - 1) * height;
-        const edge = smooth(clipTop, clipTop + 28, yPx) * (1 - smooth(clipBottom - 28, clipBottom, yPx));
+        const edge = smooth(clipTop, clipTop + 32, yPx) * (1 - smooth(clipBottom - 32, clipBottom, yPx));
         for (let i = 0; i < gw; i++) {
           const idx = j * gw + i;
           const clear = clearance[idx] * edge;
           if (clear <= 0.001) {
-            density[idx] = 0;
-            trail[idx] *= 0.8;
+            fieldArr[idx] = 0;
             pixels.data[idx * 4 + 3] = 0;
             continue;
           }
 
-          const baseD = mask[idx];
-          trail[idx] = Math.max(trail[idx] * trailDecay, baseD * (0.48 * dis));
+          const raw = fieldArr[idx];
+          const nMist = noise2(i * 0.038 - t * 0.14, j * 0.034 + t * 0.10);
+          const nFine = noise2(i * 0.088 + t * 0.22 + 17, j * 0.078 - t * 0.18 + 9);
+          const mistCut = lerp(0.0, 0.34, veilAmt) * (0.5 + 0.5 * nMist);
+          const revealed = clamp((raw - mistCut) / Math.max(0.25, 1 - mistCut * 0.7));
 
-          // Preserve sculpted python silhouette core while feathering edges into cobalt mist
-          const edgeFactor = 1 - smooth(0.40, 0.86, baseD);
-          const n1 = noise2(i * 0.065 - t * 0.42, j * 0.058 - t * 0.36);
-          const n2 = noise2(i * 0.10 + t * 0.34 + 17, j * 0.085 - t * 0.44 + 9);
-          const disp = 0.75 + 5.2 * dis * (0.14 + edgeFactor * 0.96);
+          wakeArr[idx] = Math.max(wakeArr[idx], revealed * 0.34);
 
-          const dMain = sampleMask(i + n1 * disp, j + n2 * disp);
-          const wi = clamp(Math.floor(i + n2 * 3.4 * dis), 0, gw - 1);
-          const wj = clamp(Math.floor(j + n1 * 2.9 * dis - 1.0 * dis), 0, gh - 1);
-          const dTrail = trail[wj * gw + wi] * (0.68 + 0.32 * (n1 * 0.5 + 0.5));
+          const wi = clamp(Math.floor(i + nFine * 3.0), 0, gw - 1);
+          const wj = clamp(Math.floor(j + nMist * 2.4), 0, gh - 1);
+          const dWake = wakeArr[wj * gw + wi] * (0.6 + 0.4 * (nFine * 0.5 + 0.5));
 
-          let d = Math.max(dMain, dTrail);
-          const ripple = 0.90 + 0.14 * Math.sin(j * 0.15 - t * 2.4 + n1 * 2.4);
-          d = clamp(Math.pow(d, 0.85) * ripple * clear);
-
-          const tone = clamp(0.5 + noise2(i * 0.05 + t * 0.22 + 31, j * 0.045 - t * 0.28) * 0.9);
-          density[idx] = d;
-          tones[idx] = tone;
+          const d = clamp(Math.pow(Math.max(revealed, dWake), 0.88) * clear);
+          fieldArr[idx] = d;
 
           const k = idx * 4;
-          const coreMix = smooth(0.16, 0.86, d);
-          const washAlpha = clamp((smooth(0.05, 0.64, d) * 0.25 + d * d * 0.23) * inten, 0, 0.55);
+          const coreMix = smooth(0.18, 0.86, d);
+          const washAlpha = clamp((smooth(0.05, 0.66, d) * 0.23 + d * d * 0.24) * inten, 0, 0.54);
           pixels.data[k] = Math.round(lerp(CONFIG.washLight[0], CONFIG.washDeep[0], coreMix));
           pixels.data[k + 1] = Math.round(lerp(CONFIG.washLight[1], CONFIG.washDeep[1], coreMix));
           pixels.data[k + 2] = Math.round(lerp(CONFIG.washLight[2], CONFIG.washDeep[2], coreMix));
@@ -378,7 +323,7 @@
       ctx.clip();
       ctx.drawImage(wash, 0, 0, width, height);
 
-      // Crisp monospace 0/1 matrix aligned on a clean graphic grid
+      // Crisp monospace 0/1 matrix carrying the sliding smooth-scale sheen
       const cellW = 8.4;
       const cellH = 11.8;
       const regularFont = '400 10.5px "JetBrains Mono", ui-monospace, monospace';
@@ -395,28 +340,30 @@
       for (let col = 0; col < cols; col++) {
         const x = col * cellW + cellW * 0.5;
         const mi = clamp(Math.floor(x / width * gw), 0, gw - 1);
-        const colDrift = 0.85 + 0.55 * Math.sin(col * 0.71);
-        const streamOffset = Math.floor(t * (2.2 + colDrift * 2.4) + col * 2.9);
+        const colDrift = 0.7 + 0.45 * Math.sin(col * 0.67);
+        const streamOffset = Math.floor(t * (1.8 + colDrift * 2.0) + col * 2.9);
 
         for (let row = startRow; row <= endRow; row++) {
           const y = row * cellH + cellH * 0.5;
           const mj = clamp(Math.floor(y / height * gh), 0, gh - 1);
           const idx = mj * gw + mi;
-          const d = density[idx];
-          if (d < 0.055) continue;
+          const d = fieldArr[idx];
+          if (d < 0.05) continue;
 
-          const speck = hash2(col * 3 + 7, row * 3 + Math.floor(t * 1.8));
-          if (d < 0.16 && speck > d * 5.8) continue;
+          const grain = hash2(col * 3 + 11, row * 3 + Math.floor(t * 1.4));
+          if (d < 0.16 && grain > d * 5.8) continue;
 
-          const tone = tones[idx];
-          const cascade = 0.88 + 0.16 * Math.sin(row * 0.24 - t * 3.0 + col * 0.18);
-          const alpha = clamp(smooth(0.05, 0.76, d) * 0.95 * inten * cascade, 0.08, 0.98);
+          const sh = sheenArr[idx];
+          const alpha = clamp(smooth(0.05, 0.78, d) * 0.95 * inten, 0.08, 0.98);
 
-          if (d > 0.60) {
-            ctx.fillStyle = tone > 0.68 ? cAccent : cCore;
+          if (sh > 0.48 && d > 0.45) {
+            ctx.fillStyle = cGlint;
+            if (curFont !== boldFont) { ctx.font = boldFont; curFont = boldFont; }
+          } else if (d > 0.58) {
+            ctx.fillStyle = cCore;
             if (curFont !== boldFont) { ctx.font = boldFont; curFont = boldFont; }
           } else if (d > 0.28) {
-            ctx.fillStyle = tone > 0.72 ? cAccent : cMid;
+            ctx.fillStyle = cMid;
             if (curFont !== regularFont) { ctx.font = regularFont; curFont = regularFont; }
           } else {
             ctx.fillStyle = cEdge;
