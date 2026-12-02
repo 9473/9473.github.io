@@ -72,7 +72,7 @@
         )
 
         let base-css = (
-          "/assets/openai.css?v=20261126-code-blocks",
+          "/assets/openai.css?v=20261202-research",
         )
         for (css-src) in (base-css + css).dedup() {
           html.link(rel: "stylesheet", href: css-src)

@@ -12,7 +12,7 @@
   header-links: (
     "/": "Home",
     "/Blog/": "blogs",
-    "/CV/": "Publish page",
+    "/CV/": "Research",
     "/Docs/": "Open Notes",
   ),
   

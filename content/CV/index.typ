@@ -1,12 +1,59 @@
 #import "../../config.typ": template
-#show: template
+#show: template.with(
+  title: "Research · Zhiyan Wang",
+  lang: "en",
+)
 #import "@preview/citegeist:0.2.0": load-bibliography
 
 = Zhiyan Wang
-#v(0.5em)
+
+#html.p(class: "cv-subtitle")[
+  Ph.D. Student in Computational Condensed Matter Physics · Fudan & Westlake University
+]
+
+#html.div(class: "cv-links", [
+  #link("mailto:wangzhiyan@westlake.edu.cn")[wangzhiyan\@westlake.edu.cn]
+  #html.span[·]
+  #link("https://github.com/9473")[GitHub]
+])
+
+== Selected Research
+
+#v(0.8em)
+#html.div(class: "research-cards", {
+  html.a(
+    href: "https://doi.org/10.1038/s41467-025-67324-0",
+    class: "research-card",
+    target: "_blank",
+    rel: ("noopener", "noreferrer"),
+    [
+    #html.span(class: "research-eyebrow")[Method]
+    #html.strong[BRA Method for General Measurement in QMC]
+    #html.p[
+      A bipartite reweight-annealing framework casting off-diagonal observables as partition-function ratios, extending general measurements across sign-problem-free QMC algorithms without model-specific worm updates.
+    ]
+    #image("imgs/fig_keyn.png", width: 100%)
+    ],
+  )
+
+  html.a(
+    href: "https://arxiv.org/abs/2603.10948",
+    class: "research-card",
+    target: "_blank",
+    rel: ("noopener", "noreferrer"),
+    [
+    #html.span(class: "research-eyebrow")[Framework]
+    #html.strong[Generalized Reduced Density Matrix (GRDM)]
+    #html.p[
+      A unified QMC framework that embeds imaginary-time evolution directly into the reduced density matrix, enabling scalable access to both dynamical off-diagonal correlators and entanglement observables.
+    ]
+    #image("imgs/GRDM.svg", width: 100%)
+    ],
+  )
+})
 
 == Publications
-#v(1em)
+#v(0.6em)
 
 #{
   let bib = load-bibliography(read("papers.bib"))
@@ -33,6 +80,13 @@
     names.at(journal, default: journal)
   }
 
+  let topic-tag(title) = {
+    if "Generalized Reduced-Density-Matrix" in title { "Framework" }
+    else if "Addressing general measurements" in title or "Bipartite reweight-annealing" in title { "Method" }
+    else if "Boundary renormalization" in title or "Quantum Criticality" in title { "Criticality" }
+    else { "Entanglement" }
+  }
+
   let sorted = items.sorted(by: (a, b) => {
     let ya = int(a.fields.at("year", default: "0"))
     let yb = int(b.fields.at("year", default: "0"))
@@ -52,6 +106,10 @@
       if "Zhiyan Wang" in a { html.span(class: "publication-me")[#a] } else { a }
     }).join(", ")
 
+    let is-arxiv = data.journal == "arXiv preprint"
+    let id-label = if is-arxiv { "arXiv: " } else { "DOI: " }
+    let tag = topic-tag(data.title)
+
     html.div(class: "publication-item", [
       #html.span(class: "publication-index")[#(count - index).]
       #html.span(class: "publication-body")[
@@ -59,64 +117,39 @@
         “#data.title,”
         #html.span(class: "publication-journal")[#full-journal-name(data.journal)],
         #data.year.
-        #html.span(class: "publication-doi")[DOI: #link(data.url)[#data.doi]]
+        #html.span(class: "publication-doi")[
+          #id-label#link(data.url)[#data.doi]
+          #html.span(class: "publication-tag")[#tag]
+        ]
       ]
     ])
   }
 }
 
+== Research Overview
 
-== Project
+My work develops numerical ways of asking what is otherwise hard to ask in strongly interacting quantum many-body systems, particularly in two dimensions. I am interested not only in simulating lattice models, but in expanding what can be measured, compared, and interpreted in Quantum Monte Carlo (QMC). Around this theme, my research follows three connected lines: general off-diagonal measurements, reduced density matrices, and entanglement probes of quantum criticality.
 
-My work develops numerical ways of asking what is otherwise hard to ask in quantum many-body systems. I am interested not only in simulating models, but in expanding what can be measured, compared, and interpreted in Quantum Monte Carlo. Around this concern, my current work follows several connected lines: the general measurements problem, reduced density matrices, entanglement observables, and quantum criticality.
+=== Bipartite reweight-annealing and general measurements in QMC
 
-QMC is one of the main numerical methods that effectively simulate strongly interacting quantum models through the idea of stochastic sampling of partition functions, and it has significant advantages, especially in two dimensions. In condensed matter physics, this approach is commonly used to test, double-check, and even predict the results of theories and experiments.
+A recurring difficulty in QMC is that sampling partition functions gives much more natural access to diagonal observables than to off-diagonal or nonlocal ones. My work on bipartite reweight-annealing (BRA), and subsequently on general measurements, grew out of this asymmetry: instead of taking the accessible observables as fixed, I treat measurement itself as part of the physics problem and aim to enlarge the measurable space of QMC.
 
-=== Bipartite reweight-annealing algorithm of quantum Monte Carlo
+As one of the contributors, I helped drive our group's development of the bipartite reweight-annealing algorithm for large-scale computation of quantum entanglement entropy in QMC (#link("https://www.nature.com/articles/s41467-025-61084-7")[Wang et al., _Nature Communications_ 2025]). Inspired by that reweight-annealing strategy, we developed a general-measurement framework (#link("https://doi.org/10.1038/s41467-025-67324-0")[Wang et al., _Nature Communications_ 2026]) built on a simple observation: any expectation value can be cast as a ratio of two partition functions—numerator and denominator—and is therefore naturally amenable to reweight-annealing. While worm and directed-loop algorithms have long been effective for off-diagonal correlators, they typically require model- and observable-specific update schemes that can be nontrivial to generalize across Hamiltonians. Our framework offers a more uniform route, broadly applicable across sign-problem-free QMC algorithms (such as SSE and DQMC) and lattice models, to access complex off-diagonal observables.
 
-A recurring difficulty in Quantum Monte Carlo is that the method often gives access to some observables much more naturally or diagonally than others. My work on the bipartite reweight-annealing method, and later on general measurements, grew out of this asymmetry: what can we learn if off-diagonal or nonstandard observables are no longer technically inaccessible? This line of work treats measurement itself as part of the physics problem. Instead of taking the accessible observables as given, I try to enlarge the measurable space of QMC.
-
-As one of the contributors, I have been driving our group's effort to develop a method that enables large-scale computation of quantum entanglement entropy in QMC: the reweight-annealing method. Our project, #link("https://www.nature.com/articles/s41467-025-61084-7")[Wang et al., Nature Communications 2025], was originally built on the spirit of this reweight-annealing approach. It addresses a fundamental question: measurement can be viewed as a ratio of two partition functions, the numerator and denominator; since it is a ratio, it is naturally amenable to the reweight-annealing strategy. Although worm algorithms have been used in the past to compute off-diagonal observables, they are complicated, known only to a few experts, and restricted to specific models and algorithms. Our work provides a general framework for QMC practitioners, applicable to any algorithm and any model, to measure complex off-diagonal observables using this idea.
-
-Although the BRA method, as an engineering route, can effectively address the measurement difficulty of off-diagonal observables and has achieved interesting results in system size and imaginary time, it still requires finding a reference point, designing a proper annealing path, and carefully controlling error accumulation and computational cost. These aspects can be overwhelming or even frustrating for a QMC practitioner.
+At the same time, as an engineering route, BRA still requires locating a reliable reference point, designing an efficient annealing path, and carefully controlling error accumulation and computational cost. In practice, these requirements can make large-scale off-diagonal measurements heavy or cumbersome for QMC practitioners.
 
 === Reduced density matrices as a language of many-body information
 
-So we look back to the measurement. The density matrix is the central object in measurement. About 99% of the information of a quantum system is encoded in the density matrix, and the remaining 1% depends on how we postprocess it. The reduced density matrix is obtained by first tracing out the environment when it is irrelevant to the measurement. This step represents a qualitative leap for numerical measurements, because constructing the full density matrix typically requires exponential resources as the system size grows. Our generalized reduced-density-matrix QMC #link("https://arxiv.org/abs/2603.10948")[Wang et al., arXiv 2026] asks whether reduced density matrices, imaginary-time dynamics, entanglement, and correlation observables can be treated within a unified computational framework. Previous studies have performed various RDM calculations for equal-time correlations, multipartite entanglement, and other quantities. Our breakthrough builds on these efforts by embedding imaginary-time evolution information into the RDM. This approach retains the polynomial-scaling advantage while directly providing access to off-diagonal imaginary-time observables.
+Motivated by those practical limits, we stepped back to the central object of quantum measurement: the density matrix. The density matrix encodes the complete static statistical information of a quantum state, while the physical insight we extract depends on how we construct and postprocess it. Tracing out the irrelevant environment yields the reduced density matrix (RDM), which brings a qualitative computational leap by avoiding the exponential cost of representing the full density matrix.
 
-We also performed a small benchmark for single-point imaginary-time tests. Considering measurement cost and accuracy, GRDM-QMC outperforms the BRA method by 85% to 94%. Even so, the BRA method may have an advantage over GRDM in computing off-diagonal quantities in domain-wall regions, such as disorder operators, whereas GRDM is constrained by the subsystem size defined by the RDM.
+Our generalized reduced-density-matrix QMC (#link("https://arxiv.org/abs/2603.10948")[Wang et al., arXiv 2026]) asks whether reduced density matrices, imaginary-time dynamics, entanglement, and correlation observables can be handled within a single computational framework. Building on prior RDM studies of equal-time correlations and multipartite entanglement, we embed imaginary-time evolution directly into the RDM. This retains polynomial scaling with system size while giving direct access to off-diagonal imaginary-time observables.
 
-== Selected Research
+In our single-point imaginary-time benchmarks on off-diagonal correlators, GRDM-QMC reduces wall time per bin by roughly 89%–94% while shrinking statistical error bars by 89%–93% compared with BRA under the same simulation protocol. Even so, the two approaches remain complementary: BRA retains a clear advantage for extended off-diagonal probes in domain-wall regions—such as disorder operators—whereas GRDM is naturally bounded by the subsystem size defining the RDM.
 
-#v(1em)
-#html.div(class: "research-cards", {
-  html.a(
-    href: "https://doi.org/10.1038/s41467-025-67324-0",
-    class: "research-card",
-    target: "_blank",
-    rel: ("noopener", "noreferrer"),
-    [
-    #html.span(class: "research-eyebrow")[Method]
-    #html.strong[BRA Method for General Measurement in QMC]
-    #html.p[
-      Developed a novel reweight-annealing process in Quantum Monte Carlo (QMC) to address generic measurements, overcoming the difficulties associated with off‑diagonal measurements in strongly correlated quantum many-body systems.
-    ]
-    #image("imgs/fig_keyn.png", width: 100%)
-    ],
-  )
+=== Entanglement probes of quantum criticality and boundary RG
 
-  html.a(
-    href: "https://arxiv.org/abs/2603.10948",
-    class: "research-card",
-    target: "_blank",
-    rel: ("noopener", "noreferrer"),
-    [
-    #html.span(class: "research-eyebrow")[Framework]
-    #html.strong[Generalized Reduced Density Matrix (GRDM)]
-    #html.p[
-      A novel unified framework that simultaneously accesses the imaginary-time dynamical reduced density matrix and the standard reduced density matrix in QMC, enabling large-scale measurements of generic entanglement and correlation observables in complex interacting systems.
-    ]
-    #image("imgs/GRDM.svg", width: 200%)
-    ],
-  )
-})
+Alongside algorithm development, I apply these entanglement and measurement tools to universal features of (2+1)-dimensional quantum critical points. This includes tracking boundary renormalization group flows of entanglement entropy (#link("https://link.aps.org/doi/10.1103/yv52-wm2s")[Wang et al., _Physical Review B_ 2026]), diagnosing underlying symmetry breaking from universal entanglement scaling (#link("https://doi.org/10.1088/0256-307X/42/11/110712")[Wang et al., _Chinese Physics Letters_ 2025]), and probing mixed-state entanglement via Rényi negativity (#link("https://link.aps.org/doi/10.1103/PhysRevB.111.L241108")[Ding et al., _Physical Review B_ 2025]).
+
+#html.div(class: "cv-collab", [
+  #strong[Collaborations:] I welcome collaborations on applying QMC, BRA, and GRDM methods to strongly correlated lattice models, (2+1)D quantum criticality and BCFT, entanglement spectra, and off-diagonal or imaginary-time observables. Feel free to reach out via #link("mailto:wangzhiyan@westlake.edu.cn")[email].
+])
