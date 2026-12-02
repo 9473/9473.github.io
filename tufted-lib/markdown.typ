@@ -25,7 +25,7 @@
   blog-section: meta.at("section", default: none),
   blog-parent: meta.at("parent", default: none),
   css: if code-dark { ("/assets/code-dark.css?v=20261126",) } else if code-flow { ("/assets/code-flow.css?v=20261129-grayscale",) } else { () },
-  js-scripts: if code-flow { ("/assets/code-flow.js?v=20261202-glimpse",) } else { () },
+  js-scripts: if code-flow { ("/assets/code-flow.js?v=20261202-halftone",) } else { () },
 )
 #if "date" in meta { html.p(class: "post-date", str(meta.date)) }
 #if "tags" in meta { html.p(class: "post-tags", meta.tags.join(" · ")) }

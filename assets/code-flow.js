@@ -1,4 +1,4 @@
-/* Decorative veiled cobalt scaled-flank motion for opt-in code posts; lives cleanly in side margins. */
+/* Boundless crisp halftone dot-matrix complex-plane ribbons for opt-in code posts; no controls or article edits. */
 (() => {
   function init() {
     const content = document.querySelector('.code-flow-content');
@@ -6,53 +6,41 @@
 
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
-    const wash = document.createElement('canvas');
-    const washCtx = wash.getContext('2d');
-    if (!ctx || !washCtx) return;
+    const probe = document.createElement('canvas');
+    const probeCtx = probe.getContext('2d');
+    if (!ctx || !probeCtx) return;
     canvas.className = 'code-flow-canvas';
     canvas.setAttribute('aria-hidden', 'true');
     document.body.prepend(canvas);
 
     const section = content.closest('section');
-    const title = content.querySelector('h2');
     const notes = [...content.querySelectorAll('.marginnote, .margin-note, .sidenote, aside, .sidebar')];
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const print = matchMedia('print');
 
-    // Cinematic "unseen leviathan" parameters: electric cobalt scales gliding in side margins only
     const CONFIG = {
-      scales: 0.92,
-      intensity: 1.10,
-      speed: 0.72,
-      veil: 0.50,
-      washLight: [152, 160, 248],
-      washDeep: [46, 56, 214],
-      inkEdge: [148, 154, 236],
-      inkMid: [58, 68, 222],
-      inkCore: [24, 32, 170],
-      glint: [108, 72, 242]
+      step: 5.2,
+      speed: 0.78,
+      twist: 1.05,
+      // Clean electric cobalt -> indigo-violet -> ice-cyan gradient (zero haze on #fefefe)
+      stops: [
+        [24, 34, 178],
+        [62, 72, 224],
+        [108, 68, 236],
+        [34, 152, 232]
+      ]
     };
 
-    // Margin-native passes: uX in [0..1] maps inside the chosen side margin (0 = outer edge, 1 = inner margin edge).
-    // Never crosses behind the article column, so the page stays completely flat with zero floating-card seam.
-    const MARGIN_PASSES = [
-      { side: 'right', p0: [-0.22, 1.16], p1: [0.46, 0.78], p2: [0.22, 0.34], p3: [0.62, -0.18], width: 0.40, duration: 8.8, quiet: 1.6 },
-      { side: 'left',  p0: [0.58, -0.20], p1: [0.20, 0.28], p2: [0.48, 0.68], p3: [-0.24, 1.16], width: 0.42, duration: 9.0, quiet: 1.9 },
-      { side: 'right', p0: [0.34, -0.22], p1: [0.08, 0.28], p2: [0.42, 0.70], p3: [-0.22, 1.18], width: 0.44, duration: 8.6, quiet: 1.7 },
-      { side: 'left',  p0: [-0.20, 0.20], p1: [0.44, 0.46], p2: [0.24, 0.84], p3: [0.56, 1.22], width: 0.39, duration: 8.4, quiet: 1.8 },
-      { side: 'right', p0: [-0.24, 0.82], p1: [0.38, 0.54], p2: [0.16, 0.20], p3: [0.52, -0.22], width: 0.41, duration: 8.8, quiet: 1.6 },
-      { side: 'left',  p0: [0.48, 1.20],  p1: [0.18, 0.74], p2: [0.46, 0.30], p3: [-0.22, -0.18], width: 0.43, duration: 9.2, quiet: 2.0 }
+    const BAYER4 = [
+      [0 / 16, 8 / 16, 2 / 16, 10 / 16],
+      [12 / 16, 4 / 16, 14 / 16, 6 / 16],
+      [3 / 16, 11 / 16, 1 / 16, 9 / 16],
+      [15 / 16, 7 / 16, 13 / 16, 5 / 16]
     ];
 
-    let width = 0, height = 0, gw = 0, gh = 0, pixels;
-    let fieldArr, sheenArr, wakeArr, clearance;
-    let clipTop = 0, clipBottom = 0, visible = false;
-    let marginLeftEnd = 0, marginRightStart = 0;
-    let dirty = true, raf = 0, last = 0, t = 0;
-    let passIdx = 0, passTime = 2.4;
-
-    const CURVE_SAMPLES = 64;
-    let curvePts = [];
+    const COLOR_BUCKETS = 14;
+    const bucketColors = [];
+    const bucketLists = Array.from({ length: COLOR_BUCKETS }, () => []);
 
     const clamp = (n, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, n));
     const lerp = (a, b, k) => a + (b - a) * k;
@@ -61,81 +49,95 @@
       return k * k * (3 - 2 * k);
     }
 
-    function hash2(ix, iy) {
-      let n = (ix * 374761393 + iy * 668265263) ^ (ix * 1274126177);
-      n = Math.imul(n ^ (n >>> 13), 1274126177);
-      return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
-    }
-    function noise2(x, y) {
-      const ix = Math.floor(x), iy = Math.floor(y);
-      const fx = x - ix, fy = y - iy;
-      const ux = fx * fx * (3 - 2 * fx);
-      const uy = fy * fy * (3 - 2 * fy);
-      const a = hash2(ix, iy), b = hash2(ix + 1, iy);
-      const c = hash2(ix, iy + 1), d = hash2(ix + 1, iy + 1);
-      return lerp(lerp(a, b, ux), lerp(c, d, ux), uy) * 2 - 1;
+    for (let b = 0; b < COLOR_BUCKETS; b++) {
+      const k = b / (COLOR_BUCKETS - 1);
+      const scaled = k * (CONFIG.stops.length - 1);
+      const i = Math.min(CONFIG.stops.length - 2, Math.floor(scaled));
+      const f = scaled - i;
+      const r = Math.round(lerp(CONFIG.stops[i][0], CONFIG.stops[i + 1][0], f));
+      const g = Math.round(lerp(CONFIG.stops[i][1], CONFIG.stops[i + 1][1], f));
+      const bl = Math.round(lerp(CONFIG.stops[i][2], CONFIG.stops[i + 1][2], f));
+      bucketColors.push(`rgb(${r},${g},${bl})`);
     }
 
-    const mixRGB = (a, b, k) =>
-      `rgb(${Math.round(lerp(a[0], b[0], k))},${Math.round(lerp(a[1], b[1], k))},${Math.round(lerp(a[2], b[2], k))})`;
-    const cEdge = mixRGB(CONFIG.inkEdge, CONFIG.inkMid, 0.22);
-    const cMid = mixRGB(CONFIG.inkMid, CONFIG.inkCore, 0.36);
-    const cCore = `rgb(${CONFIG.inkCore[0]},${CONFIG.inkCore[1]},${CONFIG.inkCore[2]})`;
-    const cGlint = `rgb(${CONFIG.glint[0]},${CONFIG.glint[1]},${CONFIG.glint[2]})`;
-
-    function cubicBezier(p0, p1, p2, p3, u) {
-      const m = 1 - u;
-      const b0 = m * m * m, b1 = 3 * m * m * u, b2 = 3 * m * u * u, b3 = u * u * u;
+    function norm3(v) {
+      const l = Math.hypot(v[0], v[1], v[2]) || 1;
+      return [v[0] / l, v[1] / l, v[2] / l];
+    }
+    function cross3(a, b) {
       return [
-        b0 * p0[0] + b1 * p1[0] + b2 * p2[0] + b3 * p3[0],
-        b0 * p0[1] + b1 * p1[1] + b2 * p2[1] + b3 * p3[1]
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0]
       ];
     }
+    function dot3(a, b) {
+      return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    }
 
-    function buildCurve(pass) {
-      const topG = clamp(clipTop / Math.max(1, height), 0, 0.65) * gh;
-      const botG = clamp(clipBottom / Math.max(1, height), 0.35, 1) * gh;
-      const bandH = Math.max(gh * 0.45, botG - topG);
+    let width = 0, height = 0, cols = 0, rows = 0;
+    let densBuf, gradBuf, zBuf, clearance;
+    let clipTop = 0, clipBottom = 0, visible = false;
+    let leftMarginW = 0, rightMarginStart = 0, rightMarginW = 0;
+    let scrollPhase = 0;
+    let dirty = true, raf = 0, last = 0, t = 0.6;
+    let mouseX = -999, mouseY = -999, mouseActive = false;
 
-      // Map margin-local x into actual measured left or right margin grid coordinates
-      const leftW = Math.max(gw * 0.14, (marginLeftEnd / Math.max(1, width)) * gw);
-      const rightStart = Math.min(gw * 0.86, (marginRightStart / Math.max(1, width)) * gw);
-      const rightW = Math.max(gw * 0.14, gw - rightStart);
+    const keyLight = norm3([0.45, -0.78, 0.44]);
 
-      curvePts = [];
-      let accLen = 0;
-      for (let i = 0; i <= CURVE_SAMPLES; i++) {
-        const u = i / CURVE_SAMPLES;
-        const pt = cubicBezier(pass.p0, pass.p1, pass.p2, pass.p3, u);
-        // Subtle muscular undulation along the invisible giant's path
-        const waveX = Math.sin(u * 5.0 - t * 1.1) * 0.055;
-        const waveY = Math.cos(u * 4.0 - t * 0.85) * 0.018;
-        const mx = pt[0] + waveX;
-        const x = pass.side === 'left'
-          ? mx * leftW
-          : gw - mx * rightW;
-        const y = topG + (pt[1] + waveY) * bandH;
-        if (i > 0) accLen += Math.hypot(x - curvePts[i - 1].x, y - curvePts[i - 1].y);
-        curvePts.push({ x, y, s: accLen, u });
-      }
-      for (let i = 0; i <= CURVE_SAMPLES; i++) {
-        const prev = curvePts[Math.max(0, i - 1)];
-        const next = curvePts[Math.min(CURVE_SAMPLES, i + 1)];
-        const dx = next.x - prev.x, dy = next.y - prev.y;
-        const l = Math.hypot(dx, dy) || 1;
-        curvePts[i].tx = dx / l;
-        curvePts[i].ty = dy / l;
-        curvePts[i].nx = -dy / l;
-        curvePts[i].ny = dx / l;
-      }
-      return pass.side === 'left' ? leftW : rightW;
+    // Boundless vertical complex-plane Joukowski spine running far beyond top (-0.26) & bottom (+1.26) edges
+    function sampleMarginSpine(u, side, phaseOff) {
+      const s = (u - 0.5) * 2.55;
+      const isLeft = side === 'left';
+      const dir = isLeft ? 1 : -1;
+      const mStart = isLeft ? 0 : rightMarginStart;
+      const mW = isLeft ? leftMarginW : rightMarginW;
+
+      // Complex Joukowski perturbation
+      const theta = lerp(2.85, -0.78, u);
+      const rad = 1.16 + 0.07 * Math.sin(u * Math.PI * 2.4 - t * 0.78 + phaseOff);
+      const zx = rad * Math.cos(theta) - 0.14;
+      const zy = rad * Math.sin(theta) + 0.22;
+      const r2 = zx * zx + zy * zy + 0.08;
+      const c2 = 0.68;
+      const wy = zy - (c2 * zy) / r2;
+
+      const breath = Math.sin(u * 5.0 - t * 1.1 + phaseOff) * 0.045;
+      const mainArc = Math.sin(s * 1.52 - 0.42 + phaseOff * 0.5) * 0.22;
+      const outerPull = (s * s) * 0.08;
+
+      // Keep the graceful S-curve centered cleanly inside its own side margin (never colliding with text!)
+      const localXNorm = isLeft
+        ? (0.44 + mainArc - outerPull + wy * 0.04 + breath)
+        : (0.56 - mainArc + outerPull - wy * 0.04 - breath);
+
+      const x = mStart + localXNorm * mW;
+      const y = lerp(-0.26, 1.26, u) * height;
+      const z = Math.cos(s * 1.62 - 0.3 + phaseOff) * 105 + Math.sin(t * 0.68 + u * 3.0 + phaseOff) * 16;
+
+      const phase = Math.atan2(zy, zx);
+      const twist = (lerp(-1.62, 1.72, u) * dir + 0.42 * Math.sin(s * 1.85 - 0.4 + phaseOff) + phase * 0.16)
+        * CONFIG.twist + Math.sin(t * 0.82 + u * 3.3 + phaseOff) * 0.12 + scrollPhase * dir;
+
+      return { x, y, z, twist, u };
+    }
+
+    function project3(x, y, z, centerX) {
+      const fov = 780;
+      const scale = fov / Math.max(240, fov - z);
+      return {
+        x: centerX + (x - centerX) * scale,
+        y: height * 0.5 + (y - height * 0.5) * scale,
+        scale,
+        z
+      };
     }
 
     function measure() {
       const w = document.documentElement.clientWidth, h = window.innerHeight;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      // Backing store stays bounded to viewport dimensions regardless of article length.
-      if (w !== width || h !== height || canvas.width !== Math.round(w * dpr)) {
+      const resized = w !== width || h !== height || canvas.width !== Math.round(w * dpr);
+      if (resized) {
         width = w;
         height = h;
         canvas.width = Math.round(w * dpr);
@@ -143,28 +145,31 @@
         canvas.style.width = `${w}px`;
         canvas.style.height = `${h}px`;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        gw = Math.max(2, Math.min(200, Math.ceil(w / 7.2)));
-        gh = Math.max(2, Math.min(150, Math.ceil(h / 7.2)));
-        wash.width = gw;
-        wash.height = gh;
-        pixels = washCtx.createImageData(gw, gh);
-        fieldArr = new Float32Array(gw * gh);
-        sheenArr = new Float32Array(gw * gh);
-        wakeArr = new Float32Array(gw * gh);
-        clearance = new Float32Array(gw * gh);
+
+        probe.width = 1;
+        probe.height = 1;
+        probeCtx.createImageData(1, 1);
+
+        cols = Math.max(2, Math.ceil(w / CONFIG.step));
+        rows = Math.max(2, Math.ceil(h / CONFIG.step));
+        const total = cols * rows;
+        densBuf = new Float32Array(total);
+        gradBuf = new Float32Array(total);
+        zBuf = new Float32Array(total);
+        clearance = new Float32Array(total);
       }
 
       const bounds = content.getBoundingClientRect();
       const body = section.getBoundingClientRect();
-      const start = title ? title.getBoundingClientRect().bottom + 40 : bounds.top;
-      clipTop = Math.max(0, start);
+      clipTop = 0;
       clipBottom = Math.min(height, bounds.bottom);
       visible = clipBottom > clipTop && width > 0 && height > 0;
+      scrollPhase = -bounds.top * 0.00045;
 
-      // Track generous side-margin boundaries so flanks glide organically without hitting a hard column cut
-      const gutter = width < 760 ? 12 : 44;
-      marginLeftEnd = Math.max(0, body.left - gutter);
-      marginRightStart = Math.min(width, body.right + gutter);
+      const gutter = width < 820 ? 10 : 34;
+      leftMarginW = Math.max(0, body.left - gutter);
+      rightMarginStart = Math.min(width, body.right + gutter);
+      rightMarginW = Math.max(0, width - rightMarginStart);
 
       const protectedAreas = [{ left: body.left - 12, right: body.right + 12, top: 0, bottom: height }];
       for (const note of notes) {
@@ -173,209 +178,267 @@
           protectedAreas.push({ left: r.left - 10, right: r.right + 10, top: r.top - 12, bottom: r.bottom + 12 });
         }
       }
-      for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
-        const x = i / Math.max(1, gw - 1) * width, y = j / Math.max(1, gh - 1) * height;
-        let distance = Infinity;
-        for (const area of protectedAreas) {
-          const dx = Math.max(area.left - x, 0, x - area.right);
-          const dy = Math.max(area.top - y, 0, y - area.bottom);
-          distance = Math.min(distance, Math.hypot(dx, dy));
+
+      const step = CONFIG.step;
+      const feather = width < 580 ? 18 : 54;
+      for (let r = 0; r < rows; r++) {
+        const y = r * step + step * 0.5;
+        const rowOff = r * cols;
+        for (let c = 0; c < cols; c++) {
+          const x = c * step + step * 0.5;
+          let distance = Infinity;
+          for (const area of protectedAreas) {
+            const dx = Math.max(area.left - x, 0, x - area.right);
+            const dy = Math.max(area.top - y, 0, y - area.bottom);
+            distance = Math.min(distance, Math.hypot(dx, dy));
+          }
+          clearance[rowOff + c] = smooth(0, feather, distance);
         }
-        // Soft wide fade so even on narrower screens there is never a hard vertical strip edge
-        clearance[j * gw + i] = smooth(0, width < 580 ? 22 : 76, distance);
       }
       dirty = false;
     }
 
-    function draw(dt) {
-      ctx.clearRect(0, 0, width, height);
-      if (!visible) return;
+    function rasterizeRibbon(side, phaseOff, spineOut) {
+      const mW = side === 'left' ? leftMarginW : rightMarginW;
+      if (mW < 56) return;
 
-      const pass = MARGIN_PASSES[passIdx];
-      const totalCycle = pass.duration + pass.quiet;
-      if (dt > 0) {
-        passTime += dt;
-        if (passTime >= totalCycle) {
-          passTime -= totalCycle;
-          passIdx = (passIdx + 1) % MARGIN_PASSES.length;
-        }
+      const mCenterX = side === 'left' ? mW * 0.5 : rightMarginStart + mW * 0.5;
+      const step = CONFIG.step;
+      const SPINE_N = 92;
+      const spine = [];
+      for (let i = 0; i <= SPINE_N; i++) {
+        spine.push(sampleMarginSpine(i / SPINE_N, side, phaseOff));
       }
 
-      const activePass = MARGIN_PASSES[passIdx];
-      const activePhase = passTime / activePass.duration;
-      const inQuiet = activePhase > 1.0;
+      const ribbonScale = clamp(mW / 320, 0.42, 1.15);
 
-      const marginW = buildCurve(activePass);
-      const totalArc = curvePts[CURVE_SAMPLES].s || 1;
-      const halfW = clamp(marginW * activePass.width, 7, Math.min(gw, gh) * 0.22);
+      for (let i = 0; i <= SPINE_N; i++) {
+        const p = spine[i];
+        const prev = spine[Math.max(0, i - 1)];
+        const next = spine[Math.min(SPINE_N, i + 1)];
+        const T = norm3([next.x - prev.x, next.y - prev.y, next.z - prev.z]);
+        let B0 = cross3(T, [0, 0, 1]);
+        if (Math.hypot(B0[0], B0[1], B0[2]) < 0.05) B0 = cross3(T, [1, 0, 0]);
+        B0 = norm3(B0);
+        const N0 = norm3(cross3(B0, T));
 
-      // Longitudinal partial-reveal window & smooth tangential scale glide
-      const windowSpan = 0.34;
-      const windowCenter = lerp(-0.18, 1.18, clamp(activePhase, 0, 1));
-      const skinSlide = t * (halfW * 1.48);
-      const passEnv = inQuiet ? 0 : (smooth(0.0, 0.18, activePhase) * (1 - smooth(0.80, 1.0, activePhase)));
+        const ct = Math.cos(p.twist), st = Math.sin(p.twist);
+        const blade = [
+          B0[0] * ct + N0[0] * st,
+          B0[1] * ct + N0[1] * st,
+          B0[2] * ct + N0[2] * st
+        ];
+        const sNorm = [
+          -B0[0] * st + N0[0] * ct,
+          -B0[1] * st + N0[1] * ct,
+          -B0[2] * st + N0[2] * ct
+        ];
 
-      fieldArr.fill(0);
-      sheenArr.fill(0);
-      const wakeDecay = dt > 0 ? Math.pow(0.14, dt * 2.2) : 1;
-      for (let k = 0; k < wakeArr.length; k++) wakeArr[k] *= wakeDecay;
+        // Boundless continuous ribbon width (swells organically, never tapers off to a visible end!)
+        const wingEnv = (0.86 + 0.24 * Math.sin(p.u * Math.PI * 2.6 - t * 0.85 + phaseOff)
+          + 0.12 * Math.cos(p.u * Math.PI * 4.2 + t * 0.45)) * 102 * ribbonScale;
 
-      if (passEnv > 0.005) {
-        const scalePitchS = Math.max(4.5, halfW * 0.44);
-        const pad = halfW * 1.38;
-        const segStride = (totalArc / CURVE_SAMPLES) * 1.18;
+        const nDotL = dot3(sNorm, keyLight);
+        const faceLight = 0.34 + 0.66 * Math.abs(nDotL);
+        const dirSign = side === 'left' ? 1 : -1;
 
-        for (let ci = 0; ci < CURVE_SAMPLES; ci++) {
-          const p = curvePts[ci];
-          const distFromWin = Math.abs(p.u - windowCenter) / windowSpan;
-          if (distFromWin >= 1.25) continue;
-          const lonEnv = Math.pow(clamp(1 - smooth(0.18, 1.15, distFromWin)), 1.15) * passEnv;
-          if (lonEnv < 0.01) continue;
+        const vSamples = 20;
+        for (let vi = 0; vi <= vSamples; vi++) {
+          const vn = vi / vSamples;
+          const v = lerp(-0.34, 1.06, vn) * dirSign;
+          const surge = Math.sin(p.u * 15.0 - t * 3.1 + vn * 3.2 + phaseOff);
+          const surge2 = Math.cos(p.u * 8.2 - t * 1.9 - vn * 2.4 + phaseOff);
+          const vDist = v * wingEnv + surge * 8.0 * ribbonScale * vn * dirSign;
 
-          const localHalfW = halfW * (0.86 + 0.18 * Math.sin(p.u * 4.5 + 0.7)) * (0.78 + 0.22 * lonEnv);
-          const minX = Math.max(0, Math.floor(p.x - pad));
-          const maxX = Math.min(gw - 1, Math.ceil(p.x + pad));
-          const minY = Math.max(0, Math.floor(p.y - pad));
-          const maxY = Math.min(gh - 1, Math.ceil(p.y + pad));
+          const wx = p.x + blade[0] * vDist;
+          const wy = p.y + blade[1] * vDist;
+          const wz = p.z + blade[2] * vDist;
 
-          for (let y = minY; y <= maxY; y++) {
-            const rowOff = y * gw;
-            const dy = y - p.y;
-            for (let x = minX; x <= maxX; x++) {
-              const dx = x - p.x;
-              const along = dx * p.tx + dy * p.ty;
-              if (Math.abs(along) > segStride) continue;
-              const perp = dx * p.nx + dy * p.ny;
-              const v = perp / localHalfW;
-              const av = Math.abs(v);
-              if (av >= 1.22) continue;
+          const proj = project3(wx, wy, wz, mCenterX);
+          if (proj.x < -28 || proj.x > width + 28 || proj.y < clipTop - 28 || proj.y > clipBottom + 28) continue;
 
-              const edgeMask = 1 - smooth(0.68, 1.18, av);
-              const cyl = Math.sqrt(Math.max(0, 1 - Math.min(1, av * av)));
+          const gx = proj.x / step;
+          const gy = proj.y / step;
 
-              // Overlapping smooth diamond scales sliding tangentially along the curving spine
-              const sLocal = p.s + along - skinSlide;
-              const uScale = sLocal / scalePitchS;
-              const diagA = Math.sin((uScale * 1.05 + v * 2.15) * Math.PI);
-              const diagB = Math.sin((uScale * 1.05 - v * 2.15) * Math.PI);
-              const imbricate = 0.5 + 0.5 * (diagA * diagB);
-              const scaleMicro = lerp(1.0, 0.62 + 0.52 * Math.pow(imbricate, 0.85), CONFIG.scales * 0.72);
+          const crossProfile = vn < 0.22
+            ? smooth(0.0, 0.22, vn)
+            : Math.pow(clamp(1 - (vn - 0.22) / 0.82), 1.12);
+          const rib = 0.78 + 0.22 * (0.5 + 0.5 * surge) + 0.12 * (0.5 + 0.5 * surge2);
+          const depthK = clamp((wz + 160) / 310, 0.36, 1.05);
+          const rawD = clamp(crossProfile * faceLight * rib * depthK * 1.14);
+          if (rawD < 0.03) continue;
 
-              // Sleek off-center specular sheen along the dorsal curve
-              const sheenBand = Math.exp(-Math.pow((v - 0.26) / 0.30, 2));
-              const sheenVal = sheenBand * (0.55 + 0.45 * imbricate) * edgeMask * lonEnv;
+          const gVal = clamp(0.5 + 0.46 * Math.sin(p.u * Math.PI * 1.65 - t * 0.42 + vn * 0.9 + phaseOff) + surge * 0.06);
 
-              const val = clamp(edgeMask * (0.55 + 0.45 * cyl) * scaleMicro * lonEnv + sheenVal * 0.26);
-              const idx = rowOff + x;
-              if (val > fieldArr[idx]) {
-                fieldArr[idx] = val;
-                sheenArr[idx] = Math.max(sheenArr[idx], sheenVal);
+          const rad = Math.max(1.4, (11.5 * ribbonScale) / step);
+          const minC = Math.max(0, Math.floor(gx - rad));
+          const maxC = Math.min(cols - 1, Math.ceil(gx + rad));
+          const minR = Math.max(0, Math.floor(gy - rad));
+          const maxR = Math.min(rows - 1, Math.ceil(gy + rad));
+
+          for (let r = minR; r <= maxR; r++) {
+            const dy = r - gy;
+            const rowOff = r * cols;
+            for (let c = minC; c <= maxC; c++) {
+              const dx = c - gx;
+              const dist = Math.hypot(dx, dy);
+              if (dist >= rad) continue;
+              const val = rawD * (1 - smooth(rad * 0.25, rad, dist));
+              const idx = rowOff + c;
+              if (wz > zBuf[idx] - 18) {
+                if (val > densBuf[idx] || wz > zBuf[idx] + 12) {
+                  densBuf[idx] = Math.max(densBuf[idx] * 0.35, val);
+                  gradBuf[idx] = gVal;
+                  zBuf[idx] = Math.max(zBuf[idx], wz);
+                }
               }
             }
           }
         }
       }
 
-      const inten = CONFIG.intensity;
-      const veilAmt = CONFIG.veil;
+      spineOut.push({
+        side,
+        phaseOff,
+        projPts: spine.map(p => project3(p.x, p.y, p.z + 18, mCenterX))
+      });
+    }
 
-      for (let j = 0; j < gh; j++) {
-        const yPx = j / Math.max(1, gh - 1) * height;
-        const edge = smooth(clipTop, clipTop + 32, yPx) * (1 - smooth(clipBottom - 32, clipBottom, yPx));
-        for (let i = 0; i < gw; i++) {
-          const idx = j * gw + i;
-          const clear = clearance[idx] * edge;
-          if (clear <= 0.001) {
-            fieldArr[idx] = 0;
-            pixels.data[idx * 4 + 3] = 0;
-            continue;
+    function draw() {
+      ctx.clearRect(0, 0, width, height);
+      if (!visible) return;
+
+      densBuf.fill(0);
+      gradBuf.fill(0);
+      zBuf.fill(-1e9);
+
+      const ribbons = [];
+      rasterizeRibbon('left', 0.3, ribbons);
+      rasterizeRibbon('right', 2.45, ribbons);
+
+      for (let b = 0; b < COLOR_BUCKETS; b++) bucketLists[b].length = 0;
+
+      const step = CONFIG.step;
+      const maxDotR = step * 0.46;
+      const startRow = Math.max(0, Math.floor(clipTop / step) - 1);
+      const endRow = Math.min(rows - 1, Math.ceil(clipBottom / step) + 1);
+
+      for (let r = startRow; r <= endRow; r++) {
+        const y = r * step + step * 0.5;
+        const edgeY = 1 - smooth(clipBottom - 32, clipBottom, y);
+        if (edgeY <= 0.001) continue;
+        const rowOff = r * cols;
+        const bayerRow = BAYER4[r & 3];
+
+        for (let c = 0; c < cols; c++) {
+          const idx = rowOff + c;
+          const clear = clearance[idx] * edgeY;
+          if (clear <= 0.001) continue;
+          let d = densBuf[idx] * clear;
+          if (d < 0.038) continue;
+
+          const x = c * step + step * 0.5;
+          if (mouseActive) {
+            const md = Math.hypot(x - mouseX, y - mouseY);
+            if (md < 88) {
+              d = clamp(d + Math.sin(md * 0.13 - t * 5.6) * (1 - md / 88) * 0.22);
+            }
           }
 
-          const raw = fieldArr[idx];
-          const nMist = noise2(i * 0.038 - t * 0.14, j * 0.034 + t * 0.10);
-          const nFine = noise2(i * 0.088 + t * 0.22 + 17, j * 0.078 - t * 0.18 + 9);
-          const mistCut = lerp(0.0, 0.34, veilAmt) * (0.5 + 0.5 * nMist);
-          const revealed = clamp((raw - mistCut) / Math.max(0.25, 1 - mistCut * 0.7));
+          const bThresh = bayerRow[c & 3];
+          if (d < 0.22 && d < bThresh * 0.24) continue;
+          const radius = Math.pow(clamp(d), 0.88) * maxDotR;
+          if (radius < 0.44) continue;
 
-          wakeArr[idx] = Math.max(wakeArr[idx], revealed * 0.34);
-
-          const wi = clamp(Math.floor(i + nFine * 3.0), 0, gw - 1);
-          const wj = clamp(Math.floor(j + nMist * 2.4), 0, gh - 1);
-          const dWake = wakeArr[wj * gw + wi] * (0.6 + 0.4 * (nFine * 0.5 + 0.5));
-
-          const d = clamp(Math.pow(Math.max(revealed, dWake), 0.88) * clear);
-          fieldArr[idx] = d;
-
-          const k = idx * 4;
-          const coreMix = smooth(0.18, 0.86, d);
-          const washAlpha = clamp((smooth(0.05, 0.66, d) * 0.23 + d * d * 0.24) * inten, 0, 0.54);
-          pixels.data[k] = Math.round(lerp(CONFIG.washLight[0], CONFIG.washDeep[0], coreMix));
-          pixels.data[k + 1] = Math.round(lerp(CONFIG.washLight[1], CONFIG.washDeep[1], coreMix));
-          pixels.data[k + 2] = Math.round(lerp(CONFIG.washLight[2], CONFIG.washDeep[2], coreMix));
-          pixels.data[k + 3] = Math.round(washAlpha * 255);
+          const bIdx = Math.min(COLOR_BUCKETS - 1, Math.max(0, Math.round(gradBuf[idx] * (COLOR_BUCKETS - 1))));
+          bucketLists[bIdx].push(x, y, radius);
         }
       }
 
-      washCtx.putImageData(pixels, 0, 0);
       ctx.save();
       ctx.beginPath();
       ctx.rect(0, clipTop, width, clipBottom - clipTop);
       ctx.clip();
-      ctx.drawImage(wash, 0, 0, width, height);
+      ctx.drawImage(probe, 0, 0, 1, 1);
 
-      // Crisp monospace 0/1 matrix carrying the sliding smooth-scale sheen
-      const cellW = 8.4;
-      const cellH = 11.8;
-      const regularFont = '400 10.5px "JetBrains Mono", ui-monospace, monospace';
-      const boldFont = '600 10.5px "JetBrains Mono", ui-monospace, monospace';
-      let curFont = '';
-
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-
-      const cols = Math.ceil(width / cellW);
-      const startRow = Math.max(0, Math.floor(clipTop / cellH) - 1);
-      const endRow = Math.min(Math.ceil(height / cellH), Math.ceil(clipBottom / cellH) + 1);
-
-      for (let col = 0; col < cols; col++) {
-        const x = col * cellW + cellW * 0.5;
-        const mi = clamp(Math.floor(x / width * gw), 0, gw - 1);
-        const colDrift = 0.7 + 0.45 * Math.sin(col * 0.67);
-        const streamOffset = Math.floor(t * (1.8 + colDrift * 2.0) + col * 2.9);
-
-        for (let row = startRow; row <= endRow; row++) {
-          const y = row * cellH + cellH * 0.5;
-          const mj = clamp(Math.floor(y / height * gh), 0, gh - 1);
-          const idx = mj * gw + mi;
-          const d = fieldArr[idx];
-          if (d < 0.05) continue;
-
-          const grain = hash2(col * 3 + 11, row * 3 + Math.floor(t * 1.4));
-          if (d < 0.16 && grain > d * 5.8) continue;
-
-          const sh = sheenArr[idx];
-          const alpha = clamp(smooth(0.05, 0.78, d) * 0.95 * inten, 0.08, 0.98);
-
-          if (sh > 0.48 && d > 0.45) {
-            ctx.fillStyle = cGlint;
-            if (curFont !== boldFont) { ctx.font = boldFont; curFont = boldFont; }
-          } else if (d > 0.58) {
-            ctx.fillStyle = cCore;
-            if (curFont !== boldFont) { ctx.font = boldFont; curFont = boldFont; }
-          } else if (d > 0.28) {
-            ctx.fillStyle = cMid;
-            if (curFont !== regularFont) { ctx.font = regularFont; curFont = regularFont; }
-          } else {
-            ctx.fillStyle = cEdge;
-            if (curFont !== regularFont) { ctx.font = regularFont; curFont = regularFont; }
+      const hasArc = typeof ctx.arc === 'function' && typeof ctx.moveTo === 'function' && typeof ctx.fill === 'function';
+      for (let b = 0; b < COLOR_BUCKETS; b++) {
+        const list = bucketLists[b];
+        if (list.length === 0) continue;
+        ctx.fillStyle = bucketColors[b];
+        if (hasArc) {
+          ctx.beginPath();
+          for (let k = 0; k < list.length; k += 3) {
+            const x = list[k], y = list[k + 1], rad = list[k + 2];
+            ctx.moveTo(x + rad, y);
+            ctx.arc(x, y, rad, 0, Math.PI * 2);
           }
-
-          ctx.globalAlpha = alpha;
-          const bit = hash2(col + 19, row - streamOffset) > 0.48 ? '1' : '0';
-          ctx.fillText(bit, x, y);
+          ctx.fill();
+        } else {
+          for (let k = 0; k < list.length; k += 3) {
+            const x = list[k], y = list[k + 1], rad = list[k + 2];
+            ctx.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+          }
         }
       }
-      ctx.globalAlpha = 1;
+
+      // Delicate endless dotted trajectory & gliding square tracking reticles (no Re(z)/Im(z) text!)
+      if (typeof ctx.setLineDash === 'function' && typeof ctx.stroke === 'function' && typeof ctx.strokeRect === 'function') {
+        const hudColor = 'rgba(24, 34, 152, 0.72)';
+        const hudSoft = 'rgba(24, 34, 152, 0.30)';
+        const nodeSpacing = 12;
+
+        for (const rb of ribbons) {
+          const pts = rb.projPts;
+          const n = pts.length - 1;
+
+          ctx.strokeStyle = hudColor;
+          ctx.lineWidth = 1.15;
+          ctx.setLineDash([1.6, 5.4]);
+          ctx.beginPath();
+          for (let i = 0; i <= n; i++) {
+            if (i === 0) ctx.moveTo(pts[i].x, pts[i].y);
+            else ctx.lineTo(pts[i].x, pts[i].y);
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          const phaseShift = (((t * 2.1 + rb.phaseOff * 3.0) % nodeSpacing) + nodeSpacing) % nodeSpacing;
+          for (let rawI = phaseShift; rawI <= n; rawI += nodeSpacing) {
+            const i0 = Math.min(n - 1, Math.floor(rawI));
+            const f = rawI - i0;
+            const pp0 = pts[i0], pp1 = pts[i0 + 1];
+            const px = lerp(pp0.x, pp1.x, f);
+            const py = lerp(pp0.y, pp1.y, f);
+            if (py < clipTop - 12 || py > clipBottom + 12) continue;
+            const sc = lerp(pp0.scale, pp1.scale, f);
+            const size = 7.2 * clamp(sc, 0.82, 1.18);
+            ctx.strokeStyle = hudColor;
+            ctx.lineWidth = 1.0;
+            ctx.strokeRect(px - size * 0.5, py - size * 0.5, size, size);
+            ctx.fillStyle = hudColor;
+            ctx.fillRect(px - 1, py - 1, 2, 2);
+          }
+
+          // One minimal geometric crosshair gliding smoothly along each side ribbon (no text)
+          const focusU = lerp(0.24, 0.76, Math.sin(t * 0.36 + rb.phaseOff) * 0.5 + 0.5);
+          const fIdx = clamp(Math.round(focusU * n), 1, n - 1);
+          const fp = pts[fIdx];
+          if (fp.y >= clipTop && fp.y <= clipBottom) {
+            const box = 14;
+            ctx.strokeStyle = hudSoft;
+            ctx.lineWidth = 0.85;
+            ctx.beginPath();
+            ctx.moveTo(fp.x - 24, fp.y); ctx.lineTo(fp.x + 24, fp.y);
+            ctx.moveTo(fp.x, fp.y - 22); ctx.lineTo(fp.x, fp.y + 22);
+            ctx.stroke();
+            ctx.strokeStyle = hudColor;
+            ctx.lineWidth = 1.05;
+            ctx.strokeRect(fp.x - box * 0.5, fp.y - box * 0.5, box, box);
+          }
+        }
+      }
+
       ctx.restore();
     }
 
@@ -386,10 +449,9 @@
       if (dirty) measure();
       const elapsed = last ? (now - last) / 1000 : 1 / 30;
       if (changed || elapsed >= 1 / 30) {
-        const dt = (!reduced.matches && visible) ? Math.min(elapsed, 0.1) * CONFIG.speed : 0;
-        t += dt;
+        if (!reduced.matches && visible) t += Math.min(elapsed, 0.1) * CONFIG.speed;
         last = now;
-        draw(dt);
+        draw();
       }
       if (!reduced.matches && visible) raf = requestAnimationFrame(tick);
       else last = 0;
@@ -409,6 +471,12 @@
 
     window.addEventListener('scroll', invalidate, { passive: true });
     window.addEventListener('resize', invalidate, { passive: true });
+    window.addEventListener('mousemove', e => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      mouseActive = true;
+    }, { passive: true });
+    window.addEventListener('mouseleave', () => { mouseActive = false; }, { passive: true });
     window.addEventListener('pageshow', syncMotion);
     window.addEventListener('pagehide', () => { cancelAnimationFrame(raf); raf = 0; last = 0; });
     document.addEventListener('visibilitychange', syncMotion);
