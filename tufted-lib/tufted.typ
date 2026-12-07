@@ -74,7 +74,7 @@
         let is-journal = blog-section == "journal"
         let base-css = (
           "/assets/openai.css?v=20261202-research",
-        ) + if is-journal { ("/assets/journal-book.css?v=20261207",) } else { () }
+        ) + if is-journal { ("/assets/journal-book.css?v=20261207-crisp",) } else { () }
         for (css-src) in (base-css + css).dedup() {
           html.link(rel: "stylesheet", href: css-src)
         }

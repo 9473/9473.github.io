@@ -14,11 +14,8 @@
   --jb-ink-soft: #48433d;
   --jb-ink-faint: #847d74;
   --jb-rule: rgba(38, 34, 28, 0.24);
-  --jb-bleed-opacity: 0.082;
-  --jb-press-shadow:
-    0.22px 0 0 rgba(34, 32, 29, 0.24),
-    -0.22px 0 0 rgba(34, 32, 29, 0.19),
-    0 0.22px 0 rgba(34, 32, 29, 0.21);
+  --jb-bleed-opacity: 0.08;
+  --jb-press-shadow: 0 0 0.25px rgba(34, 32, 29, 0.18);
 }
 
 html,
@@ -106,16 +103,16 @@ article > section > :not(.journal-verso-bleed) {
   z-index: 2;
 }
 
-/* Lead-type Songti + Courier Typewriter typography with micro ink-spread */
+/* Lead-type Songti + Courier Typewriter typography (crisp Retina vector on Safari & Chrome) */
 article > section :is(h1, h2, h3, h4, h5, h6, p, blockquote, li, dd, dt) {
   font-family: var(--jb-font) !important;
   color: var(--jb-ink) !important;
   text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: auto;
 }
 
 article > section > :is(h1, h2, h3, h4, p, blockquote, ul, ol) {
   text-shadow: var(--jb-press-shadow);
-  filter: blur(0.24px) contrast(1.15);
 }
 
 /* Keep embedded photos/figures razor sharp */
