@@ -3,6 +3,7 @@
   title: "读项飚访谈有感",
   description: "在追逐抓住自以为的真中，失去了对生活的观感。由于社会组织的矛盾终归是不可抵消的，因而内化成为个人的挣扎。",
   date: datetime(year: 2026, month: 4, day: 20),
+  blog-section: "journal",
   // lang: "zh",
 )
 

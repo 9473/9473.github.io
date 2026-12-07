@@ -1,0 +1,317 @@
+/* ==========================================================================
+   Opt-in translucent book-paper theme exclusively for Journal entries.
+   Pairing: Courier vintage typewriter (Latin/numerals) + Lead-type Songti (CJK)
+   on full-bleed matte uncoated book paper (#f3f2ee) with verso bleed-through.
+   ========================================================================== */
+@import url("https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;600&display=swap");
+
+:root {
+  --jb-latin: "Courier", "Courier New", monospace;
+  --jb-cjk: "Songti SC", "STSong", "SimSun", "Noto Serif SC", serif;
+  --jb-font: var(--jb-latin), var(--jb-cjk);
+  --jb-paper: #f3f2ee;
+  --jb-ink: #22201d;
+  --jb-ink-soft: #48433d;
+  --jb-ink-faint: #847d74;
+  --jb-rule: rgba(38, 34, 28, 0.24);
+  --jb-bleed-opacity: 0.082;
+  --jb-press-shadow:
+    0.22px 0 0 rgba(34, 32, 29, 0.24),
+    -0.22px 0 0 rgba(34, 32, 29, 0.19),
+    0 0.22px 0 rgba(34, 32, 29, 0.21);
+}
+
+html,
+body,
+:root {
+  background: var(--jb-paper) !important;
+  color: var(--jb-ink) !important;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 50% 18%, rgba(255, 255, 255, 0.34), transparent 72%),
+    var(--jb-paper) !important;
+  position: relative;
+}
+
+/* Harmonize sticky header with the uncoated book paper */
+.site-header,
+nav,
+.site-nav {
+  background: rgba(243, 242, 238, 0.86) !important;
+  border-bottom-color: rgba(38, 34, 28, 0.09) !important;
+}
+
+/* Full-bleed subtle uncoated paper fiber texture */
+.journal-paper-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0.055;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
+}
+
+/* Centered full-bleed book reading column */
+article {
+  max-width: 1180px;
+  padding: clamp(50px, 6.5vw, 84px) clamp(22px, 4vw, 56px) 116px !important;
+}
+
+article > section {
+  position: relative;
+  width: min(100%, 600px) !important;
+  max-width: 600px !important;
+  margin-inline: auto !important;
+}
+
+/* Authentic mirrored verso bleed-through layer (纸背微透镜像文字) */
+.journal-verso-bleed {
+  position: absolute;
+  inset: -6px -4px 0 -4px;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+  transform: scaleX(-1) translate(6px, 11px);
+  opacity: var(--jb-bleed-opacity);
+  filter: blur(0.68px);
+  font-family: var(--jb-font) !important;
+  font-weight: 500;
+  font-size: 16.5px;
+  line-height: 1.84;
+  letter-spacing: 0.015em;
+  color: var(--jb-ink);
+  text-align: justify;
+  text-justify: inter-ideograph;
+  overflow: hidden;
+}
+
+.journal-verso-bleed p {
+  margin: 0 0 0.9em !important;
+  text-indent: 2em !important;
+  color: var(--jb-ink) !important;
+  font-family: var(--jb-font) !important;
+  font-size: 16.5px !important;
+  line-height: 1.84 !important;
+  filter: none !important;
+  text-shadow: none !important;
+}
+
+/* Lift all front-side elements cleanly above the verso bleed-through */
+article > section > :not(.journal-verso-bleed) {
+  position: relative;
+  z-index: 2;
+}
+
+/* Lead-type Songti + Courier Typewriter typography with micro ink-spread */
+article > section :is(h1, h2, h3, h4, h5, h6, p, blockquote, li, dd, dt) {
+  font-family: var(--jb-font) !important;
+  color: var(--jb-ink) !important;
+  text-rendering: optimizeLegibility;
+}
+
+article > section > :is(h1, h2, h3, h4, p, blockquote, ul, ol) {
+  text-shadow: var(--jb-press-shadow);
+  filter: blur(0.24px) contrast(1.15);
+}
+
+/* Keep embedded photos/figures razor sharp */
+article > section :is(figure, img, svg) {
+  filter: none !important;
+  text-shadow: none !important;
+}
+
+/* Main essay title (Typst = Heading compiles to h2 as first heading of section) */
+article > section > h2:first-of-type,
+article > section > h1:first-of-type {
+  font-size: clamp(1.85rem, 3.2vw, 2.25rem) !important;
+  font-weight: 600 !important;
+  line-height: 1.32 !important;
+  letter-spacing: 0.055em !important;
+  margin: 0 0 0.45em !important;
+  text-indent: 0 !important;
+}
+
+.journal-byline {
+  font-family: var(--jb-font) !important;
+  font-size: 0.84rem !important;
+  letter-spacing: 0.04em !important;
+  color: var(--jb-ink-faint) !important;
+  margin: 0 0 2.1em !important;
+  text-indent: 0 !important;
+}
+
+/* Section headings */
+article > section h3 {
+  font-size: 1.24rem !important;
+  font-weight: 600 !important;
+  line-height: 1.55 !important;
+  letter-spacing: 0.03em !important;
+  margin: 2.2em 0 1em !important;
+}
+
+article > section h4 {
+  font-size: 1.06rem !important;
+  font-weight: 600 !important;
+  line-height: 1.6 !important;
+  letter-spacing: 0.04em !important;
+  margin: 1.8em 0 0.75em !important;
+}
+
+/* Book body paragraphs */
+article > section p {
+  font-size: 16.5px !important;
+  font-weight: 500 !important;
+  line-height: 1.84 !important;
+  letter-spacing: 0.012em !important;
+  margin: 0 0 0.92em !important;
+  text-indent: 2em;
+  text-align: justify;
+  text-justify: inter-ideograph;
+}
+
+article > section p.journal-no-indent {
+  text-indent: 0 !important;
+}
+
+/* Bookish quotes */
+article > section blockquote {
+  margin: 1.25em 0 1.35em !important;
+  padding: 0.15em 0 0.15em 1.25em !important;
+  border-left: 1.5px solid var(--jb-rule) !important;
+  background: transparent !important;
+  color: var(--jb-ink-soft) !important;
+  font-size: 15.5px !important;
+  font-weight: 500 !important;
+  line-height: 1.86 !important;
+  letter-spacing: 0.014em !important;
+  text-align: justify;
+  text-justify: inter-ideograph;
+}
+
+article > section blockquote p {
+  color: var(--jb-ink-soft) !important;
+  font-size: 15.5px !important;
+  line-height: 1.86 !important;
+  text-indent: 0 !important;
+  margin: 0 0 0.65em !important;
+}
+
+article > section blockquote p:last-child {
+  margin-bottom: 0 !important;
+}
+
+/* Lists */
+article > section ul,
+article > section ol {
+  margin: 0.9em 0 1.15em !important;
+  padding-left: 1.6em !important;
+}
+
+article > section li {
+  font-size: 16px !important;
+  font-weight: 500 !important;
+  line-height: 1.84 !important;
+  letter-spacing: 0.012em !important;
+  margin: 0.45em 0 !important;
+  text-align: justify;
+  text-justify: inter-ideograph;
+}
+
+article > section li::marker {
+  color: var(--jb-ink-faint) !important;
+  font-family: var(--jb-latin) !important;
+}
+
+/* Emphasis & links toned to warm literary print palette */
+article > section strong,
+article > section b {
+  font-weight: 600 !important;
+  color: #141210 !important;
+}
+
+article > section em,
+article > section i {
+  color: var(--jb-ink) !important;
+  font-style: normal !important;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: rgba(38, 34, 28, 0.45);
+  text-underline-offset: 4px;
+}
+
+article > section a {
+  color: var(--jb-ink-soft) !important;
+  text-decoration: underline !important;
+  text-decoration-color: rgba(38, 34, 28, 0.30) !important;
+  text-underline-offset: 3px;
+  word-break: break-word;
+}
+
+article > section a:hover {
+  color: var(--jb-ink) !important;
+  text-decoration-color: rgba(38, 34, 28, 0.72) !important;
+}
+
+/* Centered short book divider (replaces Typst's `—-` paragraph) */
+.journal-rule {
+  width: 52px;
+  height: 1px;
+  background: var(--jb-rule);
+  margin: 2.1em auto 1.9em;
+}
+
+/* Footnotes / margin notes harmonized with book ink */
+.footnote-ref,
+.footnote-ref-link {
+  color: var(--jb-ink-soft) !important;
+}
+
+.marginnote,
+.margin-note,
+aside,
+.sidebar {
+  font-family: var(--jb-font) !important;
+  color: var(--jb-ink-faint) !important;
+}
+
+/* Subtle book folio at end of journal */
+.journal-folio {
+  margin-top: 3.4em;
+  padding-top: 1.1em;
+  border-top: 1px solid rgba(38, 34, 28, 0.09);
+  text-align: center;
+  font-family: var(--jb-latin) !important;
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  color: var(--jb-ink-faint) !important;
+}
+
+@media (max-width: 680px) {
+  article {
+    padding: 36px 22px 76px !important;
+  }
+  article > section p,
+  .journal-verso-bleed,
+  .journal-verso-bleed p {
+    font-size: 15.5px !important;
+  }
+  article > section > h2:first-child,
+  article > section > h1:first-child {
+    font-size: 1.65rem !important;
+  }
+}
+
+@media print {
+  .journal-paper-grain,
+  .journal-verso-bleed {
+    display: none !important;
+  }
+  article > section > :is(h1, h2, h3, h4, p, blockquote, ul, ol) {
+    filter: none !important;
+    text-shadow: none !important;
+  }
+}

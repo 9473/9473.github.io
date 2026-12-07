@@ -3,6 +3,7 @@
   title: "燕云十六声：碧波垂钓与风雪岱山",
   description: "关于《燕云十六声》侠迹「碧波垂钓」与镇守「风雪岱山」的剧情随记：文津馆旧事、风雪客栈，以及雩真的快意与被推着走。",
   date: datetime(year: 2026, month: 6, day: 15),
+  blog-section: "journal",
   // lang: "zh",
 )
 
