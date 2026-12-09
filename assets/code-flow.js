@@ -178,6 +178,14 @@
           protectedAreas.push({ left: r.left - 10, right: r.right + 10, top: r.top - 12, bottom: r.bottom + 12 });
         }
       }
+      if (typeof document.querySelectorAll === 'function') {
+        for (const toc of document.querySelectorAll('.code-flow-toc')) {
+          const r = toc.getBoundingClientRect();
+          if (r.width && r.height && r.bottom > 0 && r.top < height) {
+            protectedAreas.push({ left: r.left - 14, right: r.right + 18, top: r.top - 14, bottom: r.bottom + 18 });
+          }
+        }
+      }
 
       const step = CONFIG.step;
       const feather = width < 580 ? 18 : 54;

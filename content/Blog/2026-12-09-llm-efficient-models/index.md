@@ -424,29 +424,3 @@ Attention 和 MLP 之外，还可以改进信息怎样跨层传递、已有模�
 从 GPT-2 出发，模型把文本变成向量，用 Attention 读取上下文，用 MLP 处理特征，通过残差流逐层更新，最终预测后续 token。理解这条基本流程，就能看清后续技术究竟改了哪里。
 
 这些改进共同面对三个预算：**模型参数的存储、每个 token 的计算、上下文的缓存。** 不同路线重新安排信息怎样保存、选择、处理和生成，争取以有限资源获得更强能力。无论后续 LLMs 如何发展，判断一项新技术，我们始终更关注的是：**它解决了哪个瓶颈，省下了什么，又保留或牺牲了哪些能力？**
-
-## 术语速记
-
-- LLM: Large Language Model
-- embedding 嵌入
-- query 查询，like 询问
-- key, like label
-- value is just value, 如果被选中，这就是它能给的值
-- causal mask 因果掩码，这里其实就有点像我们之前读到的，CNN 等网络通过 Mask 实现自回归
-- Scaled Dot-Product Attention
-- Rotary Position Embedding, RoPE
-- Post-training, 后训练，将基础模型微调为助手的阶段
-- HBM，高带宽内存
-- playful reciprocity 调皮式的借用回应
-- SRAM 芯片旁边比较小而速度极快的内存
-- IO aware, IO 感知
-- split by tile 
-- shaky training 训练不稳定
-- quality degradation
-- Attention sink 注意力凹陷，即某个头会将不需要的注意力倾倒于某个 token 的地方
-- garbled 失真
-- perplexity
-- Lightning Indexer 闪电索引器，小型评分器，先评分再为第二个 mask 提供便利
-- dimmer
-- routing collapse 路由坍塌，一些 GPU 闲置但是被占用所以也落不着好
-- auxiliary-loss-free balancing 无辅助损失平衡 (deepseek v3)
