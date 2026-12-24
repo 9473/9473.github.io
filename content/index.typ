@@ -1,9 +1,7 @@
 #import "../config.typ": template, tufted
 #show: template
 
-#tufted.margin-note({
-  image("imgs/wzy.jpg", width: 50%)
-})
+#html.div(class: "marginnote home-portrait", image("imgs/wzy.jpg", width: 50%))
 
 = Profile
 

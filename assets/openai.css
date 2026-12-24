@@ -646,6 +646,17 @@ aside img,
     border: 1px solid var(--oa-line-soft) !important;
     border-radius: 12px !important;
   }
+
+  article > section:has(> .home-portrait) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  article > section > .home-portrait {
+    order: 99;
+    max-width: 340px !important;
+    margin: 2em auto 0 !important;
+  }
 }
 
 @media (max-width: 680px) {
