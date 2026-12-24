@@ -9,9 +9,7 @@
 
 // Put each photograph in photos/ and add its file and caption once.
 // With no entries the silver ring still animates on its own.
-#let photos = (
-  ("20261105.jpg", "树影与白墙"),
-)
+#let photos = ()
 
 #html.elem("div", attrs: (id: "stage", role: "region", "aria-label": "银环画廊"), {
   html.div(id: "photos", {
