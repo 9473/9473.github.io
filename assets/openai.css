@@ -654,11 +654,15 @@ aside img,
   }
 
   .site-nav {
-    gap: 16px;
+    gap: min(16px, 3vw);
     min-height: 54px;
     overflow-x: auto;
-    padding-inline: 18px !important;
+    padding-inline: min(18px, 4vw) !important;
     white-space: nowrap;
+  }
+
+  .site-nav a {
+    font-size: min(0.94rem, 4vw);
   }
 
   article {
