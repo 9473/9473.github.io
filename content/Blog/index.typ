@@ -15,10 +15,10 @@
   html.aside(class: "blog-journals", {
     heading(level: 2)[Journal]
     heading(level: 3)[2026]
+    html.div(id: "blog-journals")
     [
     - #link("2026-06-15-yanyun1/")[燕云十六声：碧波垂钓与风雪岱山]
     - #link("2026-04-20-zhuazhu-xiangbiao/")[读项飙访谈有感]
     ]
-    html.div(id: "blog-journals")
   })
 })
